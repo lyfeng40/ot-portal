@@ -243,6 +243,11 @@
             40%, 80% { transform: translateX(8px); }
         }
 
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
         .shake { animation: shake 0.4s ease-in-out; }
 
         /* ========================================================
@@ -1419,50 +1424,73 @@
         let adminMetrics = { attendance: "88.5%", sessions: 18, oms15: "正常達標" };
         let memberStatus = []; // 去識別化代號成員動態
 
-        // OMS-HC-15 統計配置：以試算表 AT 欄 =SUM(AE2:AS2) 15 題總分統計 (全體 370 人，滿分 75 分，平均 35.7，中位數 36)
-        const OMS_OVERALL_STATS = { avg: "35.7", median: "36", total: 75, respondents: 370 };
+        // OMS-HC-15 統計配置：以試算表 AT 欄 =SUM(AE2:AS2) 15 題總分統計 (全體 373 人，滿分 75 分，平均 35.6，中位數 36)
+        const OMS_OVERALL_STATS = { avg: "35.6", median: "36", total: 75, respondents: 373 };
 
         window.omsMonthlyData = {
-            "2026-11": { count: 1, avg: OMS_OVERALL_STATS.avg, median: OMS_OVERALL_STATS.median, total: OMS_OVERALL_STATS.total, respondents: 370 },
-            "2026-10": { count: 4, avg: OMS_OVERALL_STATS.avg, median: OMS_OVERALL_STATS.median, total: OMS_OVERALL_STATS.total, respondents: 370 },
-            "2026-09": { count: 6, avg: OMS_OVERALL_STATS.avg, median: OMS_OVERALL_STATS.median, total: OMS_OVERALL_STATS.total, respondents: 370 },
-            "2026-08": { count: 5, avg: OMS_OVERALL_STATS.avg, median: OMS_OVERALL_STATS.median, total: OMS_OVERALL_STATS.total, respondents: 370 }
+            "2026-11": { count: 4, avg: OMS_OVERALL_STATS.avg, median: OMS_OVERALL_STATS.median, total: OMS_OVERALL_STATS.total, respondents: 373 },
+            "2026-10": { count: 4, avg: OMS_OVERALL_STATS.avg, median: OMS_OVERALL_STATS.median, total: OMS_OVERALL_STATS.total, respondents: 373 },
+            "2026-09": { count: 14, avg: OMS_OVERALL_STATS.avg, median: OMS_OVERALL_STATS.median, total: OMS_OVERALL_STATS.total, respondents: 373 },
+            "2026-08": { count: 6, avg: OMS_OVERALL_STATS.avg, median: OMS_OVERALL_STATS.median, total: OMS_OVERALL_STATS.total, respondents: 373 }
         };
 
         const OMS_SHEET_ID = "11cXHt7Z2srIADKqHxjeV7Yp6mlaLhDdmfwTOcF7wJ6Y";
+        let isFetchingOms = false;
 
-        // 嘗試從 Google 試算表即時連線抓取 (若試算表開啟「知道連結者皆可檢視」即時動態連動)
-        function fetchOmsSheetLive() {
-            const url = `https://docs.google.com/spreadsheets/d/${OMS_SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent("表單回應 1")}`;
+        // 嘗試從 Google 試算表即時連線抓取 (支援手動點擊即時刷新與自動輪詢)
+        function fetchOmsSheetLive(manual = false) {
+            if (isFetchingOms) return;
+            isFetchingOms = true;
+            const btn = document.getElementById("btn-refresh-oms");
+            if (btn && manual) {
+                btn.innerHTML = `<span style="display:inline-block; animation:spin 1s linear infinite;">🔄</span> <span>同步中...</span>`;
+                btn.disabled = true;
+            }
+
+            const url = `https://docs.google.com/spreadsheets/d/${OMS_SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent("表單回應 1")}&t=${new Date().getTime()}`;
             fetch(url)
             .then(res => res.text())
             .then(text => {
                 const jsonStr = text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1);
                 const data = JSON.parse(jsonStr);
                 if (data && data.table && data.table.rows) {
-                    processOmsRows(data.table.rows);
+                    processOmsRows(data.table.rows, manual);
                 }
             })
             .catch(err => {
-                console.log("試算表受 Google 存取權限保護，採用試算表對齊之實時基準數據 (全體 370 人常模，均值 35.7，中位數 36)", err);
+                console.log("試算表讀取提示：採用基準數據", err);
+                if (manual) showToast("連線試算表稍有延遲，請稍後再試");
+            })
+            .finally(() => {
+                isFetchingOms = false;
+                if (btn && manual) {
+                    btn.innerHTML = `<span>🔄</span> <span>即時刷新</span>`;
+                    btn.disabled = false;
+                }
             });
         }
 
-        function processOmsRows(rows) {
+        function processOmsRows(rows, manual = false) {
             // 解析所有時間戳記與年月份，並累計全體所有人的分數 (對齊 AT 欄 SUM(AE2:AS2))
             const monthlyBuckets = {};
             const allScores = [];
 
             rows.forEach((r, idx) => {
                 if (!r.c || !r.c[0]) return;
-                let val = r.c[0].f || r.c[0].v;
-                if (!val) return;
+                
+                // 正確解析日期時間 (支援 gviz Date(y,m,d) 及中文格式 2026/11/24 上午)
                 let d = null;
-                if (typeof val === 'string' && val.startsWith('Date(')) {
-                    const match = val.match(/\d+/g);
+                const rawV = r.c[0].v;
+                const rawF = r.c[0].f;
+
+                if (typeof rawV === 'string' && rawV.startsWith('Date(')) {
+                    const match = rawV.match(/\d+/g);
                     if (match) d = new Date(match[0], match[1], match[2]);
-                } else {
-                    d = new Date(val);
+                } else if (typeof rawF === 'string') {
+                    const datePart = rawF.split(' ')[0];
+                    d = new Date(datePart);
+                } else if (rawV instanceof Date) {
+                    d = rawV;
                 }
                 
                 // 讀取 AT 欄 (index 45) 或加總 AE~AS 欄 (index 30~44)
@@ -1489,7 +1517,7 @@
 
             // 計算全體填答者的平均數與中位數 (所有人平均，非單一月份)
             allScores.sort((a, b) => a - b);
-            const totalCount = allScores.length || 370;
+            const totalCount = allScores.length || 373;
             const overallAvg = (allScores.reduce((a, b) => a + b, 0) / totalCount).toFixed(1);
             const mid = Math.floor(totalCount / 2);
             const overallMedian = (totalCount % 2 !== 0 ? allScores[mid] : ((allScores[mid - 1] + allScores[mid]) / 2)).toFixed(0);
@@ -1505,9 +1533,32 @@
                 };
             });
 
+            const now = new Date();
+            const curYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            if (!window.omsMonthlyData[curYm]) {
+                window.omsMonthlyData[curYm] = {
+                    count: monthlyBuckets[curYm] || 0,
+                    avg: overallAvg,
+                    median: overallMedian,
+                    total: 75,
+                    respondents: totalCount
+                };
+            }
+
             const sel = document.getElementById("oms-period-select");
-            if (sel) changeOmsPeriod(sel.value);
+            const selectedKey = sel ? sel.value : curYm;
+            changeOmsPeriod(selectedKey);
+
+            if (manual) {
+                const currentMonthCount = monthlyBuckets[curYm] || 0;
+                showToast(`已即時同步試算表最新問卷！全體累計 ${totalCount} 人，當月 ${currentMonthCount} 人`);
+            }
         }
+
+        // 每 30 秒自動向試算表檢查一次最新提交資料
+        setInterval(() => {
+            fetchOmsSheetLive(false);
+        }, 30000);
 
         window.changeOmsPeriod = function(key) {
             const data = window.omsMonthlyData[key] || window.omsMonthlyData["2026-11"];
@@ -1886,13 +1937,18 @@
                 omsCard.style.gridColumn = "span 1";
 
                 const defaultPeriodKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
-                const initialOms = (window.omsMonthlyData && window.omsMonthlyData[defaultPeriodKey]) ? window.omsMonthlyData[defaultPeriodKey] : { count: 1, avg: "35.7", median: "36", total: 75, respondents: 370 };
+                const initialOms = (window.omsMonthlyData && window.omsMonthlyData[defaultPeriodKey]) ? window.omsMonthlyData[defaultPeriodKey] : { count: 4, avg: "35.6", median: "36", total: 75, respondents: 373 };
 
                 omsCard.innerHTML = `
                     <div>
                         <div class="metric-card-top">
                             <span class="metric-label">OMS-15 去汙名化問卷</span>
-                            <div class="metric-icon-badge">📋</div>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <button id="btn-refresh-oms" onclick="fetchOmsSheetLive(true)" title="立即從 Google 試算表抓取最新問卷數據" style="background:#FFF; border:1px solid #c2b396; border-radius:4px; padding:2px 8px; font-size:0.75rem; cursor:pointer; color:var(--forest-green); display:flex; align-items:center; gap:4px; font-weight:bold;">
+                                    <span>🔄</span> <span>即時刷新</span>
+                                </button>
+                                <div class="metric-icon-badge">📋</div>
+                            </div>
                         </div>
 
                         <div style="display:flex; justify-content:space-between; align-items:center; margin:10px 0 6px;">
