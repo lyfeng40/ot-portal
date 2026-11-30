@@ -1,0 +1,2299 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>奇美醫院精神醫學部職能治療－實證醫學 (EBP) 實習生自助導航與學習評估系統</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --morandi-primary: #4a7c8c;
+      --morandi-primary-dark: #38616f;
+      --tiffany-accent: #6ba3b5;
+      --tiffany-soft: #d9ecef;
+      --tiffany-tint: #eef6f8;
+      --text-main: #1e293b;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --glass-bg: rgba(255, 255, 255, 0.80);
+      --glass-bg-strong: rgba(255, 255, 255, 0.92);
+      --glass-border: rgba(74, 124, 140, 0.22);
+      --success-bg: #ecfdf5;
+      --success-border: #6ee7b7;
+      --success-text: #065f46;
+      --warning-bg: #fffbeb;
+      --warning-border: #fcd34d;
+      --warning-text: #92400e;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+      --danger-text: #991b1b;
+      --shadow-glass: 0 10px 30px -10px rgba(30, 41, 59, 0.12), 0 4px 12px rgba(74, 124, 140, 0.08);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 1rem; /* >= 16px */
+      line-height: 1.72;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(107, 163, 181, 0.24) 0%, transparent 42%),
+        radial-gradient(circle at 88% 22%, rgba(74, 124, 140, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 50% 88%, rgba(107, 163, 181, 0.16) 0%, transparent 50%),
+        linear-gradient(160deg, #f1f7f9 0%, #e5eff3 52%, #edf4f6 100%);
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .site-header {
+      background: linear-gradient(135deg, rgba(74, 124, 140, 0.96) 0%, rgba(56, 97, 111, 0.96) 60%, rgba(107, 163, 181, 0.92) 100%);
+      color: #ffffff;
+      padding: 28px 20px 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 8px 24px rgba(30, 41, 59, 0.12);
+    }
+
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .hospital-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 12px;
+    }
+
+    .site-title {
+      margin: 0 0 8px 0;
+      font-size: clamp(1.4rem, 2.8vw, 2rem);
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: 0.01em;
+    }
+
+    .site-subtitle {
+      margin: 0;
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.92);
+      max-width: 780px;
+    }
+
+    /* Sticky Navigation Bar */
+    .station-nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(241, 247, 249, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 10px 16px;
+    }
+
+    .station-nav {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .nav-pill:hover {
+      border-color: var(--morandi-primary);
+      background: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .nav-pill.locked {
+      opacity: 0.65;
+    }
+
+    .nav-pill .pill-status {
+      font-size: 0.82rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--tiffany-tint);
+      color: var(--morandi-primary-dark);
+    }
+
+    .nav-pill.done .pill-status {
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 18px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* Glassmorphism Station Card */
+    .station-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
+      padding: 28px 26px;
+      position: relative;
+      transition: opacity 0.3s ease;
+    }
+
+    .station-card.is-locked .station-body-lockable {
+      filter: blur(3px);
+      pointer-events: none;
+      user-select: none;
+      opacity: 0.45;
+    }
+
+    .lock-banner {
+      display: none;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px dashed var(--morandi-primary);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      color: var(--text-main);
+      font-weight: 600;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .station-card.is-locked .lock-banner {
+      display: flex;
+    }
+
+    .station-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid rgba(74, 124, 140, 0.16);
+    }
+
+    .station-tag {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--morandi-primary), var(--tiffany-accent));
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .station-title {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .station-desc {
+      margin: 6px 0 0;
+      color: var(--text-secondary);
+      font-size: 1rem;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    .input-control,
+    .textarea-control {
+      width: 100%;
+      padding: 11px 14px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid rgba(74, 124, 140, 0.3);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-control:focus,
+    .textarea-control:focus {
+      outline: none;
+      border-color: var(--morandi-primary);
+      box-shadow: 0 0 0 3px rgba(107, 163, 181, 0.25);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: inherit;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      line-height: 1.4;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--morandi-primary) 0%, var(--morandi-primary-dark) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(74, 124, 140, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(74, 124, 140, 0.36);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--morandi-primary-dark);
+      border-color: var(--morandi-primary);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--tiffany-tint);
+    }
+
+    .btn-tiffany {
+      background: linear-gradient(135deg, var(--tiffany-accent), var(--morandi-primary));
+      color: #ffffff;
+    }
+
+    .btn-tiffany:hover:not(:disabled) {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+    }
+
+    .btn-sm {
+      padding: 7px 14px;
+      font-size: 0.94rem;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    /* Quiz Cards */
+    .quiz-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin: 20px 0;
+    }
+
+    .quiz-item {
+      background: var(--glass-bg-strong);
+      border: 1px solid rgba(74, 124, 140, 0.2);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .quiz-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .badge-cat {
+      background: var(--tiffany-soft);
+      color: var(--morandi-primary-dark);
+    }
+
+    .badge-easy {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .badge-medium {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-hard {
+      background: #fce7f3;
+      color: #9d174d;
+    }
+
+    .quiz-q-text {
+      margin: 0 0 14px 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .options-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid rgba(74, 124, 140, 0.2);
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-size: 1rem;
+    }
+
+    .option-label:hover {
+      border-color: var(--tiffany-accent);
+      background: var(--tiffany-tint);
+    }
+
+    .option-label input[type="radio"] {
+      margin-top: 5px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--morandi-primary);
+      flex-shrink: 0;
+    }
+
+    .option-label.selected {
+      border-color: var(--morandi-primary);
+      background: rgba(107, 163, 181, 0.14);
+      font-weight: 500;
+    }
+
+    /* Callout Boxes */
+    .callout {
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      margin: 14px 0;
+      font-size: 1rem;
+    }
+
+    .callout-info {
+      background: var(--tiffany-tint);
+      border-color: rgba(74, 124, 140, 0.28);
+      color: var(--text-main);
+    }
+
+    .callout-success {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .callout-warning {
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+      color: var(--warning-text);
+    }
+
+    /* Station 2 Part Headers */
+    .sub-section {
+      margin-top: 28px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(74, 124, 140, 0.18);
+    }
+
+    .sub-section:first-of-type {
+      margin-top: 10px;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .sub-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .sub-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--morandi-primary-dark);
+    }
+
+    /* Accordion Cards for 5As */
+    .accordion-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .acc-card {
+      background: var(--glass-bg-strong);
+      border: 1px solid rgba(74, 124, 140, 0.24);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: box-shadow 0.2s ease;
+    }
+
+    .acc-card.open {
+      box-shadow: 0 8px 20px rgba(74, 124, 140, 0.12);
+    }
+
+    .acc-trigger {
+      width: 100%;
+      background: linear-gradient(90deg, rgba(238, 246, 248, 0.9), rgba(255, 255, 255, 0.95));
+      border: none;
+      padding: 16px 20px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-family: inherit;
+      color: var(--text-main);
+    }
+
+    .acc-trigger-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .acc-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--morandi-primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .acc-heading {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .acc-chevron {
+      font-size: 1.2rem;
+      color: var(--morandi-primary);
+      transition: transform 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .acc-card.open .acc-chevron {
+      transform: rotate(180deg);
+    }
+
+    .acc-content {
+      display: none;
+      padding: 18px 22px 22px;
+      border-top: 1px solid rgba(74, 124, 140, 0.14);
+      background: #ffffff;
+    }
+
+    .acc-card.open .acc-content {
+      display: block;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      margin: 12px 0;
+    }
+
+    .mini-card {
+      background: #f8fbfc;
+      border: 1px solid rgba(74, 124, 140, 0.2);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+    }
+
+    .mini-card h4 {
+      margin: 0 0 8px 0;
+      font-size: 1.04rem;
+      color: var(--morandi-primary-dark);
+    }
+
+    .mini-card p, .mini-card ul {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    .mini-card ul {
+      padding-left: 20px;
+    }
+
+    /* PubMed Builder Widget */
+    .pubmed-builder {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(145deg, #f2f8fa, #ffffff);
+      border: 1.5px solid var(--tiffany-accent);
+    }
+
+    .pubmed-builder h4 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+      color: var(--morandi-primary-dark);
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chip-btn {
+      background: #ffffff;
+      border: 1px solid var(--morandi-primary);
+      color: var(--morandi-primary-dark);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .chip-btn:hover {
+      background: var(--tiffany-soft);
+    }
+
+    .code-preview {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      font-family: Consolas, Monaco, 'Courier New', monospace;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      word-break: break-word;
+      margin: 12px 0;
+    }
+
+    .check-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin: 10px 0;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .check-label input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--morandi-primary);
+    }
+
+    /* CEBM Table */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+
+    .ebp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 1rem;
+      background: #ffffff;
+    }
+
+    .ebp-table th,
+    .ebp-table td {
+      border: 1px solid rgba(74, 124, 140, 0.22);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .ebp-table th {
+      background: var(--tiffany-tint);
+      color: var(--morandi-primary-dark);
+      font-weight: 700;
+    }
+
+    /* 3-Pass Reading Cards */
+    .pass-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .pass-card {
+      background: var(--glass-bg-strong);
+      border: 1px solid rgba(74, 124, 140, 0.25);
+      border-top: 4px solid var(--morandi-primary);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .pass-time {
+      display: inline-block;
+      background: var(--tiffany-soft);
+      color: var(--morandi-primary-dark);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .pass-card h4 {
+      margin: 0 0 10px;
+      font-size: 1.12rem;
+    }
+
+    /* Resource Links Grid */
+    .resource-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .resource-card {
+      background: var(--glass-bg-strong);
+      border: 1px solid rgba(74, 124, 140, 0.24);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .resource-card h4 {
+      margin: 0 0 6px;
+      font-size: 1.08rem;
+      color: var(--text-main);
+    }
+
+    .resource-card p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+    }
+
+    /* Station 3 Steps */
+    .principles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .principle-card {
+      background: var(--glass-bg-strong);
+      border-left: 4px solid var(--morandi-primary);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      border-top: 1px solid rgba(74, 124, 140, 0.16);
+      border-right: 1px solid rgba(74, 124, 140, 0.16);
+      border-bottom: 1px solid rgba(74, 124, 140, 0.16);
+    }
+
+    .principle-card h4 {
+      margin: 0 0 6px;
+      color: var(--morandi-primary-dark);
+      font-size: 1.08rem;
+    }
+
+    .step-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .step-box {
+      background: var(--glass-bg-strong);
+      border: 1px solid rgba(74, 124, 140, 0.24);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+
+    .step-badge {
+      display: inline-block;
+      background: var(--morandi-primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 3px 11px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    /* Likert Scale */
+    .likert-card {
+      background: var(--glass-bg-strong);
+      border: 1px solid rgba(74, 124, 140, 0.24);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin: 20px 0;
+    }
+
+    .likert-item {
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(74, 124, 140, 0.14);
+    }
+
+    .likert-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .likert-q {
+      font-weight: 600;
+      margin: 0 0 10px;
+    }
+
+    .likert-scale {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .likert-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 6px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid rgba(74, 124, 140, 0.24);
+      background: #ffffff;
+      cursor: pointer;
+      text-align: center;
+      font-size: 0.9rem;
+      transition: all 0.15s ease;
+    }
+
+    .likert-option:hover {
+      background: var(--tiffany-tint);
+      border-color: var(--morandi-primary);
+    }
+
+    .likert-option input {
+      accent-color: var(--morandi-primary);
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Comparison & Review Cards */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    .stat-box {
+      background: #ffffff;
+      border: 1px solid rgba(74, 124, 140, 0.25);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--morandi-primary-dark);
+    }
+
+    .review-card {
+      background: #ffffff;
+      border: 1px solid rgba(74, 124, 140, 0.22);
+      border-left: 5px solid var(--morandi-primary);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+
+    .review-card.is-correct {
+      border-left-color: #10b981;
+    }
+
+    .review-card.is-wrong {
+      border-left-color: #ef4444;
+    }
+
+    .review-source {
+      font-size: 0.92rem;
+      color: var(--morandi-primary-dark);
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    .review-explain {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: var(--text-main);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      background: #1e293b;
+      color: #ffffff;
+      padding: 14px 20px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+      font-weight: 600;
+      max-width: 380px;
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 22px 16px 36px;
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+    }
+
+    @media (max-width: 640px) {
+      .station-card {
+        padding: 20px 16px;
+      }
+      .acc-trigger {
+        padding: 14px 15px;
+      }
+      .acc-content {
+        padding: 15px;
+      }
+      .likert-scale {
+        grid-template-columns: 1fr;
+      }
+      .likert-option {
+        flex-direction: row;
+        justify-content: flex-start;
+        padding: 10px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頁首 -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="hospital-badge">🏥 奇美醫院精神醫學部職能治療實習教學系統（永康總院／樹林院區）</div>
+      <h1 class="site-title">實證醫學 (EBP) 實習生自助導航與學習評估系統</h1>
+      <p class="site-subtitle">整合「起點分級診斷 → 5As 實戰導航與三遍英文期刊閱讀法 → 雙軌評讀與 AI 臨床督導 → 結案能力驗證」，協助實習生將實證推理內化為獨立臨床決策力。</p>
+    </div>
+  </header>
+
+  <!-- 導航列 -->
+  <nav class="station-nav-wrap" aria-label="四大核心站點導航">
+    <div class="station-nav">
+      <a class="nav-pill" href="#station-1" id="nav-s1">第 1 站：T0 診斷 <span class="pill-status" id="status-s1">待施測</span></a>
+      <a class="nav-pill locked" href="#station-2" id="nav-s2">第 2 站：5As 導航與閱讀法 <span class="pill-status" id="status-s2">未解鎖</span></a>
+      <a class="nav-pill locked" href="#station-3" id="nav-s3">第 3 站：雙軌評讀與 AI 督導 <span class="pill-status" id="status-s3">未解鎖</span></a>
+      <a class="nav-pill locked" href="#station-4" id="nav-s4">第 4 站：T2 後測驗證 <span class="pill-status" id="status-s4">未解鎖</span></a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- =================================================================== -->
+    <!-- 第 1 站：實證起點診斷（T0 前測） -->
+    <!-- =================================================================== -->
+    <section class="station-card" id="station-1">
+      <div class="station-header">
+        <div>
+          <span class="station-tag">第 1 站｜實證起點診斷 (T0 前測)</span>
+          <h2 class="station-title">5 題分層隨機實證前測與學習路徑解鎖</h2>
+          <p class="station-desc">請輸入實習基本資料開始前測。系統將依「Ask、Acquire、Appraise、Apply、Assess 各 1 題」與「1 題簡單 + 2 題中等 + 2 題困難」嚴格抽題並綁定您的學號；送出後僅顯示總分以維護後測效度，並立即解鎖下方第 2～4 站。</p>
+        </div>
+      </div>
+
+      <div id="t0-identity-panel">
+        <div class="form-grid">
+          <div class="field-group">
+            <label class="field-label" for="t0-batch">實習梯次（如 115-1）</label>
+            <input class="input-control" id="t0-batch" type="text" placeholder="例如：115-1" autocomplete="off" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="t0-student-id">學號</label>
+            <input class="input-control" id="t0-student-id" type="text" placeholder="請輸入學號" autocomplete="off" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="t0-student-name">姓名</label>
+            <input class="input-control" id="t0-student-name" type="text" placeholder="請輸入姓名" autocomplete="off" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" type="button" id="btn-start-t0">開始前測（抽取專屬 5 題）</button>
+          <button class="btn btn-secondary" type="button" id="btn-restore-session">若已在此瀏覽器完成前測，點此依學號恢復解鎖</button>
+        </div>
+      </div>
+
+      <!-- T0 作答區 -->
+      <div id="t0-quiz-area" class="hidden">
+        <div class="callout callout-info" id="t0-banner-info"></div>
+        <div class="quiz-list" id="t0-questions-container"></div>
+        <div class="btn-row">
+          <button class="btn btn-primary" type="button" id="btn-submit-t0">送出 T0 前測並解鎖教學區</button>
+        </div>
+      </div>
+
+      <!-- T0 完成結果區（不公布逐題正解） -->
+      <div id="t0-result-area" class="hidden">
+        <div class="callout callout-success" id="t0-score-box"></div>
+        <div class="callout callout-info">
+          <strong>提醒：</strong>為確保結案能力驗證（T2 後測）的評量客觀性，前測階段不公布逐題正解與解析；完整詳解與講義出處將於第 4 站完成後測時全數解鎖供您訂正。
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-tiffany" href="#station-2">前往第 2 站：5As 實戰導航講義 →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 第 2 站：5As 實戰導航講義 ＋ 權威文獻下載 ＋ 英文期刊高效閱讀法 -->
+    <!-- =================================================================== -->
+    <section class="station-card is-locked" id="station-2">
+      <div class="lock-banner">
+        <span>🔒 第 2～4 站尚未解鎖：請先完成上方「第 1 站：T0 前測」即可開啟完整自助導航教材與工具。</span>
+        <a class="btn btn-sm btn-primary" href="#station-1">前往第 1 站</a>
+      </div>
+
+      <div class="station-body-lockable">
+        <div class="station-header">
+          <div>
+            <span class="station-tag">第 2 站｜5As 實戰導航 × 英文期刊三遍閱讀法 × 權威資源庫</span>
+            <h2 class="station-title">精神科職能治療實證實戰手冊</h2>
+            <p class="station-desc">針對精神科急性病房（2–4 週）與日間留院（6 週）實習場景打造，整合五大核心實戰卡片、PubMed 布林檢索式生成器、英文期刊高效閱讀法與權威全文資源。</p>
+          </div>
+        </div>
+
+        <!-- Part A -->
+        <div class="sub-section">
+          <div class="sub-title-row">
+            <h3 class="sub-title">Part A：EBP 五大核心實戰卡片（5As Clinical Playbook）</h3>
+            <div class="btn-row">
+              <button class="btn btn-sm btn-secondary" type="button" id="btn-expand-all">全部展開</button>
+              <button class="btn btn-sm btn-secondary" type="button" id="btn-collapse-all">全部收合</button>
+            </div>
+          </div>
+
+          <div class="accordion-list" id="five-as-accordion">
+            <!-- 卡片 1: Ask -->
+            <div class="acc-card open">
+              <button class="acc-trigger" type="button" aria-expanded="true">
+                <span class="acc-trigger-left">
+                  <span class="acc-num">卡片 1｜Ask</span>
+                  <span class="acc-heading">精神科 OT 的 PICO(T) 黃金公式</span>
+                </span>
+                <span class="acc-chevron">▾</span>
+              </button>
+              <div class="acc-content">
+                <div class="info-grid">
+                  <div class="mini-card">
+                    <h4>P（Population / 問題族群）</h4>
+                    <p>明確界定精神科診斷、病程階段與照護場域：例如「急性精神科病房躁期穩定中成人」或「日間留院負性症狀顯著之思覺失調症個案」。</p>
+                  </div>
+                  <div class="mini-card">
+                    <h4>I（Intervention / 職能本位介入）</h4>
+                    <p>強調 <strong>Occupation-based intervention（職能本位介入）</strong>：如生活型態再設計 (Lifestyle Redesign)、結構化日常作息訓練、情境模擬社交技巧、職前訓練與感覺調節，而非純藥物處置或無脈絡被動運動。</p>
+                  </div>
+                  <div class="mini-card">
+                    <h4>C（Comparison / 臨床對照基準）</h4>
+                    <p>選擇符合臨床倫理且具比較意義的對照方案，如「常規治療 (TAU)」、「一般支持性手工藝／休閒團體」，避免剝奪照護或與健康人對比。</p>
+                  </div>
+                  <div class="mini-card">
+                    <h4>O（Outcome / 功能性職能結果指標）</h4>
+                    <p>優先採用 OT 功能性職能指標：<strong>ACL（艾倫認知層級）</strong>、<strong>AMPS（動作與處理技巧評估）</strong>、<strong>COPM</strong>、<strong>PSP（個人與社會表現量表）</strong>與<strong>社區適應 / IADL 獨立度</strong>，而非僅看 PANSS、BPRS 或 HAM-D 等純精神症狀量表。</p>
+                  </div>
+                </div>
+                <div class="callout callout-info">
+                  <strong>⏱️ 時間維度 (T) 校準：</strong>務必對齊實習臨床現實——<strong>急性病房約 2–4 週</strong>（著重安全穩定、基礎作息與模組化技巧）；<strong>日間留院約 6 週</strong>（著重社區適應、生活重建、角色功能與持續參與）。
+                </div>
+              </div>
+            </div>
+
+            <!-- 卡片 2: Acquire -->
+            <div class="acc-card">
+              <button class="acc-trigger" type="button" aria-expanded="false">
+                <span class="acc-trigger-left">
+                  <span class="acc-num">卡片 2｜Acquire</span>
+                  <span class="acc-heading">國際同儕審查資料庫檢索策略 ＋ PubMed 布林檢索式一鍵生成器</span>
+                </span>
+                <span class="acc-chevron">▾</span>
+              </button>
+              <div class="acc-content">
+                <div class="info-grid">
+                  <div class="mini-card">
+                    <h4>1. 資料庫優先序（同儕審查至上）</h4>
+                    <ul>
+                      <li>優先檢索 <strong>PubMed / CINAHL / OTseeker / Cochrane Library</strong> 等具嚴格同儕審查 (Peer-reviewed) 機制之國際資料庫。</li>
+                      <li><strong>嚴格禁忌：</strong>不可僅用未經期刊同儕審查之<strong>台灣碩博士論文</strong>、個人部落格或廠商文宣作為主要臨床實證依據。</li>
+                    </ul>
+                  </div>
+                  <div class="mini-card">
+                    <h4>2. 時效性與期刊信譽判讀</h4>
+                    <ul>
+                      <li><strong>時效性：</strong>優先檢索<strong>近 3–5 年</strong>發表之系統性文獻回顧與 RCT（經典方法學或量表原典除外）。</li>
+                      <li><strong>期刊品質：</strong>檢視 JCR <strong>Q1–Q4 分區</strong>（Q1 排名前 25% 最優）、<strong>Impact Factor (IF)</strong> 與 <strong>CiteScore</strong>，避開審稿過於草率的掠奪性期刊。</li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="callout callout-info">
+                  <strong>🔎 布林邏輯鐵則：</strong>同一概念同義詞用 <code>OR</code> 並加括號，不同概念之間用 <code>AND</code> 交集：<br />
+                  <code>(P 同義詞 OR 組合) AND (I 同義詞 OR 組合)</code>（若結果過少，先省略過細的 O 與 T 關鍵字）。
+                </div>
+
+                <!-- 內建 PubMed 檢索式一鍵生成與複製小工具 -->
+                <div class="pubmed-builder">
+                  <h4>🛠️ PubMed 布林檢索式一鍵生成與複製小工具</h4>
+                  <p style="margin:0 0 10px; color: var(--text-secondary);">點選常見精神科 OT 預設情境或自行輸入英文同義詞（以半形逗號 <code>,</code> 分隔），系統將自動組合標準布林邏輯檢索式：</p>
+                  <div class="preset-chips">
+                    <button class="chip-btn" type="button" data-preset="schizo-social">思覺失調 × 社交技巧/社區適應</button>
+                    <button class="chip-btn" type="button" data-preset="depress-lifestyle">憂鬱症 × 生活型態/行為活化</button>
+                    <button class="chip-btn" type="button" data-preset="acute-sensory">急性激躁 × 感覺調節</button>
+                    <button class="chip-btn" type="button" data-preset="cog-remed">精神科 × 認知復健與 IADL</button>
+                  </div>
+                  <div class="form-grid" style="margin-bottom: 10px;">
+                    <div class="field-group">
+                      <label class="field-label" for="pm-p">P 族群關鍵字（逗號分隔）</label>
+                      <input class="input-control" id="pm-p" type="text" value="schizophrenia, psychotic disorders, psychiatric inpatient" />
+                    </div>
+                    <div class="field-group">
+                      <label class="field-label" for="pm-i">I 介入關鍵字（逗號分隔）</label>
+                      <input class="input-control" id="pm-i" type="text" value="occupational therapy, social skills training, life skills" />
+                    </div>
+                    <div class="field-group">
+                      <label class="field-label" for="pm-o">O 結果指標（選填，逗號分隔）</label>
+                      <input class="input-control" id="pm-o" type="text" placeholder="選填，如：community functioning, ADL" />
+                    </div>
+                  </div>
+                  <div class="check-row">
+                    <label class="check-label"><input type="checkbox" id="pm-recent" checked /> 限定近 5 年文獻 (5 years)</label>
+                    <label class="check-label"><input type="checkbox" id="pm-study-filter" /> 加上高品質研究詞 (Systematic Review / Meta-Analysis / RCT)</label>
+                  </div>
+                  <div class="code-preview" id="pm-output"></div>
+                  <div class="btn-row">
+                    <button class="btn btn-sm btn-primary" type="button" id="btn-copy-pubmed">📋 一鍵複製 PubMed 檢索式</button>
+                    <a class="btn btn-sm btn-secondary" id="btn-open-pubmed" href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener noreferrer">🌐 直接前往 PubMed 執行檢索</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 卡片 3: Appraise -->
+            <div class="acc-card">
+              <button class="acc-trigger" type="button" aria-expanded="false">
+                <span class="acc-trigger-left">
+                  <span class="acc-num">卡片 3｜Appraise</span>
+                  <span class="acc-heading">Oxford CEBM 2011 證據等級速查 ＋ 統計與臨床判讀鐵則</span>
+                </span>
+                <span class="acc-chevron">▾</span>
+              </button>
+              <div class="acc-content">
+                <h4 style="margin:0 0 8px; color: var(--morandi-primary-dark);">📊 Oxford CEBM 2011 治療成效 (Treatment Benefits) 證據等級速查</h4>
+                <div class="table-wrap">
+                  <table class="ebp-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 110px;">證據等級</th>
+                        <th>對應研究設計</th>
+                        <th>精神科 OT 評讀核心警覺點</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>Level 1</strong></td>
+                        <td>系統性文獻回顧 / 統合分析 (SR / MA of RCTs)</td>
+                        <td>檢視異質性 I²（若 > 75% 須小心強行合併）、是否混入非對照研究或低品質試驗。</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Level 2</strong></td>
+                        <td>隨機對照試驗 (RCT)</td>
+                        <td>團體介入常難讓治療師與個案雙盲，故須嚴格檢視<strong>評估者盲化 (Assessor Blinding)</strong>與<strong>分派隱匿 (Allocation Concealment)</strong>。</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Level 3</strong></td>
+                        <td>非隨機對照世代研究 (Non-randomized controlled cohort)</td>
+                        <td>必看 Table 1 基準線可比性及是否以統計方法（如 ANCOVA）控制基準線差異。</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Level 4</strong></td>
+                        <td>病例系列 / 單組前後測 / 降級後之極小樣本試驗</td>
+                        <td><strong>小樣本前驅試驗 (n < 15) 降級原則：</strong>樣本過小、無盲化或高偏誤的 Pilot RCT 應依 CEBM 原則降級，不可直接視為穩健 Level 2 證據。</td>
+                      </tr>
+                      <tr>
+                        <td><strong>Level 5</strong></td>
+                        <td>專家意見 / 機轉推論 (Expert opinion / Mechanism-based)</td>
+                        <td>僅供臨床假設形成參考，不具實質療效實證強度。</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="info-grid">
+                  <div class="mini-card">
+                    <h4>⚖️ 統計顯著 vs. 臨床顯著鐵則</h4>
+                    <ul>
+                      <li>p < 0.05 只受樣本數與變異影響，<strong>不等於對病人有臨床意義</strong>。</li>
+                      <li>必須檢視效果量 <strong>Cohen's d / SMD</strong>（0.2 小、0.5 中、0.8 大）、<strong>95% 信賴區間 (95% CI)</strong>（MD/SMD 是否跨過 0）與<strong>最小臨床重要差異 (MCID)</strong>。</li>
+                    </ul>
+                  </div>
+                  <div class="mini-card">
+                    <h4>🛡️ 意圖治療分析 (ITT) 對抗高流失率</h4>
+                    <ul>
+                      <li>精神科試驗若<strong>流失率 > 15–20%</strong> 且僅分析完成者 (Per-Protocol)，會嚴重高估療效（Attrition Bias）。</li>
+                      <li>檢視是否執行 <strong>Intention-to-Treat (ITT)</strong> 分析以保留隨機分派原貌（對應 PEDro 第 8、9 題）。</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 卡片 4: Apply -->
+            <div class="acc-card">
+              <button class="acc-trigger" type="button" aria-expanded="false">
+                <span class="acc-trigger-left">
+                  <span class="acc-num">卡片 4｜Apply</span>
+                  <span class="acc-heading">奇美精神科病房臨床轉譯四檢核</span>
+                </span>
+                <span class="acc-chevron">▾</span>
+              </button>
+              <div class="acc-content">
+                <div class="info-grid">
+                  <div class="mini-card">
+                    <h4>1. 療程劑量濃縮模組化</h4>
+                    <p>文獻常設計 12–24 週長療程；實務上須萃取核心治療活性成分，濃縮轉譯為適合急性病房（2–4 週）或日間留院（6 週）的 <strong>4–6 次核心團體模組</strong>（急性病房尤須採用單次可獨立上手之開放式模組）。</p>
+                  </div>
+                  <div class="mini-card">
+                    <h4>2. 病房危安管制與生理分級</h4>
+                    <p>嚴守精神科病房<strong>危險物品管制</strong>（替代尖銳刀具、玻璃、長繩、熱源），並針對抗精神病藥物造成的<strong>姿勢性低血壓</strong>、鎮靜與 EPS 進行姿勢轉換與強度 <strong>Grading（安全分級）</strong>。</p>
+                  </div>
+                  <div class="mini-card">
+                    <h4>3. 跨文化語言與外部效度限制</h4>
+                    <p>檢視西方文獻與台灣本土家庭共居文化、語言表達習慣、健保與復健體系之差異，避免盲目照搬歐美教材造成水土不服或生態效度失真。</p>
+                  </div>
+                  <div class="mini-card">
+                    <h4>4. 個案價值觀與共同決策 (SDM)</h4>
+                    <p>整合研究證據與個案偏好、宗教文化、恐懼顧慮與生活目標，透過 <strong>Shared Decision Making (SDM)</strong> 共同擬定可接受的個人化分級策略。</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 卡片 5: Assess -->
+            <div class="acc-card">
+              <button class="acc-trigger" type="button" aria-expanded="false">
+                <span class="acc-trigger-left">
+                  <span class="acc-num">卡片 5｜Assess</span>
+                  <span class="acc-heading">成效驗證雙軌評估與終身學習能力內化</span>
+                </span>
+                <span class="acc-chevron">▾</span>
+              </button>
+              <div class="acc-content">
+                <div class="info-grid">
+                  <div class="mini-card">
+                    <h4>1. 客觀前後測 ＋ 質性回饋雙軌評估</h4>
+                    <p>搭配標準化功能評估／目標達成量表 (GAS / COPM) 與個案主觀質性回饋（去污名化感受、可用性障礙），掌握量化進步與質性脈絡。</p>
+                  </div>
+                  <div class="mini-card">
+                    <h4>2. 臨床干擾變項 (Confounders) 紀錄</h4>
+                    <p>完整記錄<strong>藥物調劑／換藥、失眠、急性症狀波動（幻覺、妄想、激躁）</strong>等干擾變項，避免將藥物鎮靜或自然復原誤判為 OT 介入無效或過度歸因。</p>
+                  </div>
+                  <div class="mini-card">
+                    <h4>3. 辨識 AI 盲點與治療師最終決策權</h4>
+                    <p>使用 AI 輔助摘要與反思時，須親自回原文核對 CONSORT 流失率、Table 1 基準線與真實數值，<strong>維持治療師最終臨床決策權</strong>。</p>
+                  </div>
+                  <div class="mini-card">
+                    <h4>4. 內化為個人終身學習習慣</h4>
+                    <p>將「提問 → 檢索 → 評讀 → 轉譯 → 驗證」的實證推理內化為畢業後獨立執業的<strong>個人終身學習習慣與自主臨床判斷核心</strong>。</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Part B -->
+        <div class="sub-section">
+          <div class="sub-title-row">
+            <h3 class="sub-title">Part B：英文期刊「三遍高效閱讀法（3-Pass Reading Method）」實戰指南</h3>
+          </div>
+          <p style="margin-top:0; color: var(--text-secondary);">專治「逐字翻譯兩小時、讀完卻忘記重點」的實習痛點！每次讀文獻請依序執行三遍掃描：</p>
+
+          <div class="pass-grid">
+            <div class="pass-card">
+              <span class="pass-time">⏱️ 第一遍｜5 分鐘快篩架構</span>
+              <h4>抓出核心研究問題，決定值不值得精讀</h4>
+              <ul style="padding-left: 20px; margin: 0;">
+                <li><strong>只讀四處：</strong>Title → Abstract → Introduction 最後一段（研究目的）→ Conclusion 首段。</li>
+                <li><strong>產出工具：</strong>寫下一張<strong>「一句話 PICO 便利貼」</strong>（誰做什麼介入、跟誰比、測什麼職能結果）。不合題意立刻止損淘汰！</li>
+              </ul>
+            </div>
+
+            <div class="pass-card">
+              <span class="pass-time">📊 第二遍｜15 分鐘抓數據與圖表</span>
+              <h4>跳過繁瑣文獻回顧，直攻實證核心</h4>
+              <ul style="padding-left: 20px; margin: 0;">
+                <li><strong>Methods：</strong>直看 <strong>CONSORT Flow Diagram</strong>（確認隨機、分派隱匿、評估者盲化、流失率是否 > 15–20% 及 ITT）。</li>
+                <li><strong>Results：</strong>直看 <strong>Table 1（基準線可比性）</strong> 與主要結果數據（<strong>p 值、Cohen's d / SMD、95% CI</strong>）。</li>
+                <li><strong>產出工具：</strong>完成<strong>「3 格筆記法」</strong>（① 做什麼介入／② 跟誰比／③ 差多少與臨床意義）。</li>
+              </ul>
+            </div>
+
+            <div class="pass-card">
+              <span class="pass-time">🔍 第三遍｜10 分鐘批判與轉譯</span>
+              <h4>從讀論文進化為奇美病房可用方案</h4>
+              <ul style="padding-left: 20px; margin: 0;">
+                <li>對照 <strong>Oxford CEBM 2011</strong> 與 <strong>PEDro 檢核表</strong>，主動列出本研究的偏誤與外推限制 (Limitations)。</li>
+                <li><strong>核心靈魂提問：</strong>「如果明天要在奇美永康急性病房／樹林日間留院帶這個活動，我要修改哪三個步驟（劑量、危險物品／藥物安全、文化語言）？」</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="callout callout-info">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px;">
+              <strong>🤖 一鍵複製：英文摘要結構化整理指令（搭配原文核對使用）</strong>
+              <button class="btn btn-sm btn-primary" type="button" id="btn-copy-reading-prompt">📋 一鍵複製整理指令</button>
+            </div>
+            <div class="code-preview" id="reading-prompt-text" style="margin:0;">請扮演奇美醫院精神科職能治療實證教學助手，依據「三遍閱讀法」幫我將以下英文期刊內容整理為繁體中文結構化筆記，嚴格標註原文未寫明的資訊（禁止自行腦補）：
+1. 【一句話 PICO(T) 便利貼】P / I / C / O / T（特別指出 O 是否為職能功能指標）。
+2. 【3 格數據筆記】做什麼介入（頻率與週數）／跟誰比（對照組內容）／差多少（列出 p 值、效果量 Cohen's d 或 SMD、95% CI）。
+3. 【偏誤快速掃描】是否交代評估者盲化、分派隱匿、流失率（是否 >15-20%）、是否採 ITT 分析、Table 1 基準線是否相當。
+4. 【待回原文核對清單】列出 3 個我必須親自打開 PDF 核對的關鍵圖表或數據位置。</div>
+          </div>
+        </div>
+
+        <!-- Part C -->
+        <div class="sub-section">
+          <div class="sub-title-row">
+            <h3 class="sub-title">Part C：實證醫學核心權威標準與免費全文／PDF 下載專區</h3>
+          </div>
+          <div class="resource-grid">
+            <div class="resource-card">
+              <div>
+                <h4>1. Sackett et al. (1996) BMJ 經典宣言</h4>
+                <p>Evidence based medicine: what it is and what it isn't — 奠定 EBP「最佳研究證據 × 臨床專業 × 個案價值觀」三大支柱（提供免費 PDF 下載）。</p>
+              </div>
+              <a class="btn btn-sm btn-secondary" href="https://www.bmj.com/content/312/7023/71" target="_blank" rel="noopener noreferrer">📄 前往 BMJ 全文與免費 PDF</a>
+            </div>
+
+            <div class="resource-card">
+              <div>
+                <h4>2. PubMed 官方檢索手冊 &amp; OTseeker 資料庫</h4>
+                <p>學習 MeSH、布林運算與篩選語法，並利用 OTseeker 查詢附有 PEDro 品質評分的職能治療實證試驗。</p>
+              </div>
+              <div class="btn-row">
+                <a class="btn btn-sm btn-secondary" href="https://pubmed.ncbi.nlm.nih.gov/help/" target="_blank" rel="noopener noreferrer">📘 PubMed 檢索手冊</a>
+                <a class="btn btn-sm btn-secondary" href="https://www.otseeker.com/" target="_blank" rel="noopener noreferrer">🔎 OTseeker 資料庫</a>
+              </div>
+            </div>
+
+            <div class="resource-card">
+              <div>
+                <h4>3. Oxford CEBM 2011 證據等級表</h4>
+                <p>牛津大學實證醫學中心 2011 年版 Levels of Evidence（含降級原則說明，提供 2011 Levels of Evidence PDF 下載）。</p>
+              </div>
+              <a class="btn btn-sm btn-secondary" href="https://www.cebm.ox.ac.uk/resources/levels-of-evidence/ocebm-levels-of-evidence" target="_blank" rel="noopener noreferrer">📑 查看 CEBM 2011 與 PDF</a>
+            </div>
+
+            <div class="resource-card">
+              <div>
+                <h4>4. PEDro 評讀量表 &amp; CASP 檢核表</h4>
+                <p>復健與職能治療最常用的 RCT 內在效度評讀指標 (PEDro 11 項) 與各類研究設計系統性檢核表 (CASP)。</p>
+              </div>
+              <div class="btn-row">
+                <a class="btn btn-sm btn-secondary" href="https://pedro.org.au/english/resources/pedro-scale/" target="_blank" rel="noopener noreferrer">✅ PEDro 評讀量表</a>
+                <a class="btn btn-sm btn-secondary" href="https://casp-uk.net/casp-tools-checklists/" target="_blank" rel="noopener noreferrer">📋 CASP 檢核表</a>
+              </div>
+            </div>
+
+            <div class="resource-card">
+              <div>
+                <h4>5. Graham et al. (2006) Knowledge-to-Action 臨床轉譯架構</h4>
+                <p>Lost in knowledge translation: time for a map? — 將知識落實於病房行動循環的經典架構（PubMed Central 免費全文與 PDF 下載）。</p>
+              </div>
+              <a class="btn btn-sm btn-secondary" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1483903/" target="_blank" rel="noopener noreferrer">📥 前往 PMC 免費全文 / PDF</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 第 3 站：雙軌評讀與 AI 臨床督導協作任務區 -->
+    <!-- =================================================================== -->
+    <section class="station-card is-locked" id="station-3">
+      <div class="lock-banner">
+        <span>🔒 請先完成「第 1 站：T0 前測」，即可解鎖雙軌評讀與 AI 臨床督導協作任務。</span>
+        <a class="btn btn-sm btn-primary" href="#station-1">前往第 1 站</a>
+      </div>
+
+      <div class="station-body-lockable">
+        <div class="station-header">
+          <div>
+            <span class="station-tag">第 3 站｜雙軌評讀實作 × AI 臨床督導協作</span>
+            <h2 class="station-title">兩階段評讀任務與 AI 督導校準流程</h2>
+            <p class="station-desc">請依循下列作業三原則與三步驟，先完成獨立初評再與 AI 臨床督導進行蘇格拉底式檢核，最後完成進度二回填。</p>
+          </div>
+        </div>
+
+        <h3 style="margin:0 0 12px; color: var(--morandi-primary-dark); font-size:1.18rem;">📌 作業繳交三原則</h3>
+        <div class="principles-grid">
+          <div class="principle-card">
+            <h4>原則一：兩階段缺一不可</h4>
+            <p style="margin:0;">須先於表單完成【進度一：獨立初評】並取得通關密碼，再透過 AI 督導討論後回到原表單修改為【進度二】提交，兩階段缺一不可。</p>
+          </div>
+          <div class="principle-card">
+            <h4>原則二：錯了不扣分，沒反思才扣分</h4>
+            <p style="margin:0;">初評勇於提出自己真實的判讀即可；教學評量看重的是經過 AI 追問與回核原文後，您是否真正覺察盲點並寫出具體修正反思。</p>
+          </div>
+          <div class="principle-card">
+            <h4>原則三：AI 不是標準答案，治療師擁有最終決定權</h4>
+            <p style="margin:0;">AI 可能誤判研究細節或忽略奇美病房現實限制；任何臨床轉譯與最終決策仍須由治療師親自查證並負起專業責任。</p>
+          </div>
+        </div>
+
+        <div class="step-timeline">
+          <div class="step-box">
+            <span class="step-badge">步驟一｜獨立初評與取碼</span>
+            <p style="margin:4px 0 12px;">閱讀選定的英文實證文章後，請先點擊下方按鈕開啟 Google 表單，填寫<strong>【進度一：獨立初評】</strong>送出，並記下畫面提供的<strong>通關密碼</strong>與「修改回覆內容」連結。</p>
+            <a class="btn btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSeQWSrLDDXmgo1I53-QyC6EDs3uTKiiKlJ9SVYFw1vpi2biTA/viewform" target="_blank" rel="noopener noreferrer">📝 開啟 Google Form 填寫【進度一：獨立初評】</a>
+          </div>
+
+          <div class="step-box">
+            <span class="step-badge">步驟二｜啟動 AI 臨床督導協作</span>
+            <p style="margin:4px 0 10px;">點擊下方「一鍵複製啟動指令」，再開啟 Gemini 貼上指令（記得將 <code>第 X 篇</code> 改為您選讀的篇號），與 AI 臨床督導展開對談並取得「AI 回填專用摘要」。</p>
+            <div class="code-preview" id="ai-supervisor-prompt">https://gemini.google.com/customize/skills/d/1waC1jktbkCh3IqcYwskz7Cwix8UX-aHh?usp=sharing 我選的是第 X 篇，請幫我評估我的眼光好不好？</div>
+            <div class="btn-row">
+              <button class="btn btn-tiffany" type="button" id="btn-copy-ai-prompt">📋 一鍵複製 AI 臨床督導啟動指令</button>
+              <a class="btn btn-secondary" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">✨ 開啟 Gemini (gemini.google.com/app)</a>
+            </div>
+          </div>
+
+          <div class="step-box">
+            <span class="step-badge">步驟三｜進度二回填提交</span>
+            <p style="margin:4px 0 12px;">取得 AI 臨床督導產出的回填專用摘要與個人修正反思後，請回到 Google Form 點選<strong>「修改回覆內容」</strong>，將進度改選為<strong>【進度二】</strong>，貼上摘要與反思並輸入通關密碼完成最終提交。</p>
+            <a class="btn btn-secondary btn-sm" href="https://docs.google.com/forms/d/e/1FAIpQLSeQWSrLDDXmgo1I53-QyC6EDs3uTKiiKlJ9SVYFw1vpi2biTA/viewform" target="_blank" rel="noopener noreferrer">🔗 前往 Google Form（修改回覆 / 進度二）</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 第 4 站：結案能力驗證（T2 後測與自我效能評估） -->
+    <!-- =================================================================== -->
+    <section class="station-card is-locked" id="station-4">
+      <div class="lock-banner">
+        <span>🔒 請先完成「第 1 站：T0 前測」，即可於此處以原學號調出同一組 5 題（選項洗牌）進行 T2 結案驗證。</span>
+        <a class="btn btn-sm btn-primary" href="#station-1">前往第 1 站</a>
+      </div>
+
+      <div class="station-body-lockable">
+        <div class="station-header">
+          <div>
+            <span class="station-tag">第 4 站｜結案能力驗證 (T2 後測與自我效能評估)</span>
+            <h2 class="station-title">前後測個人化追蹤比較與全題詳解訂正</h2>
+            <p class="station-desc">請輸入您在第 1 站使用的學號，系統將從本機紀錄調出您 T0 抽到的<strong>同一組 5 題（並將每題 4 個選項順序重新隨機洗牌）</strong>，搭配 3 題學習自我效能評估，送出後即可查看前後測對照與完整詳解。</p>
+          </div>
+        </div>
+
+        <div id="t2-lookup-panel">
+          <div class="form-grid" style="max-width: 520px;">
+            <div class="field-group">
+              <label class="field-label" for="t2-student-id">學號（須與 T0 前測相同）</label>
+              <input class="input-control" id="t2-student-id" type="text" placeholder="請輸入學號" autocomplete="off" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" type="button" id="btn-load-t2">載入我的 T2 後測試題（選項隨機洗牌）</button>
+          </div>
+          <div id="t2-lookup-msg" class="callout callout-warning hidden"></div>
+        </div>
+
+        <!-- T2 作答與李克特量表 -->
+        <div id="t2-quiz-area" class="hidden">
+          <div class="callout callout-info" id="t2-banner-info"></div>
+          <div class="quiz-list" id="t2-questions-container"></div>
+
+          <div class="likert-card">
+            <h3 style="margin:0 0 6px; color: var(--morandi-primary-dark); font-size:1.18rem;">📋 實證學習自我效能與系統評價（5 點李克特量表）</h3>
+            <p style="margin:0 0 10px; color: var(--text-secondary);">請依真實學習感受勾選（1 = 非常不同意，5 = 非常同意）：</p>
+
+            <div class="likert-item">
+              <p class="likert-q">1. 【EBP 臨床推理信心度】完成本導航系統與 5As 實戰練習後，我更有信心將實證推理應用於精神科職能治療臨床決策。</p>
+              <div class="likert-scale" data-likert="confidence">
+                <label class="likert-option"><input type="radio" name="likert-confidence" value="1" /><span>1 非常不同意</span></label>
+                <label class="likert-option"><input type="radio" name="likert-confidence" value="2" /><span>2 不同意</span></label>
+                <label class="likert-option"><input type="radio" name="likert-confidence" value="3" /><span>3 普通</span></label>
+                <label class="likert-option"><input type="radio" name="likert-confidence" value="4" /><span>4 同意</span></label>
+                <label class="likert-option"><input type="radio" name="likert-confidence" value="5" /><span>5 非常同意</span></label>
+              </div>
+            </div>
+
+            <div class="likert-item">
+              <p class="likert-q">2. 【期刊閱讀效率提升度】「三遍高效閱讀法」與 PubMed 檢索工具顯著提升了我的英文期刊篩選與重點掌握效率。</p>
+              <div class="likert-scale" data-likert="readingEfficiency">
+                <label class="likert-option"><input type="radio" name="likert-reading" value="1" /><span>1 非常不同意</span></label>
+                <label class="likert-option"><input type="radio" name="likert-reading" value="2" /><span>2 不同意</span></label>
+                <label class="likert-option"><input type="radio" name="likert-reading" value="3" /><span>3 普通</span></label>
+                <label class="likert-option"><input type="radio" name="likert-reading" value="4" /><span>4 同意</span></label>
+                <label class="likert-option"><input type="radio" name="likert-reading" value="5" /><span>5 非常同意</span></label>
+              </div>
+            </div>
+
+            <div class="likert-item">
+              <p class="likert-q">3. 【系統易用性評價】本自助導航與學習評估系統的介面清晰易讀、步驟引導直覺，有助於自主學習。</p>
+              <div class="likert-scale" data-likert="usability">
+                <label class="likert-option"><input type="radio" name="likert-usability" value="1" /><span>1 非常不同意</span></label>
+                <label class="likert-option"><input type="radio" name="likert-usability" value="2" /><span>2 不同意</span></label>
+                <label class="likert-option"><input type="radio" name="likert-usability" value="3" /><span>3 普通</span></label>
+                <label class="likert-option"><input type="radio" name="likert-usability" value="4" /><span>4 同意</span></label>
+                <label class="likert-option"><input type="radio" name="likert-usability" value="5" /><span>5 非常同意</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" type="button" id="btn-submit-t2">送出 T2 後測並查看進步對照與完整詳解</button>
+          </div>
+        </div>
+
+        <!-- T2 完成結果與詳解區 -->
+        <div id="t2-result-area" class="hidden">
+          <div class="callout callout-success" id="t2-upload-status"></div>
+          <div id="t2-comparison-card"></div>
+          <h3 style="margin:24px 0 12px; color: var(--morandi-primary-dark); font-size:1.25rem;">📖 5 題完整詳解與講義出處對照</h3>
+          <div id="t2-explanations-container"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    奇美醫院精神醫學部職能治療實習教學系統（永康總院／樹林院區）｜實證醫學 (EBP) 自助導航與評估模組
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./questions.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const GAS_URL = 'https://script.google.com/macros/s/AKfycbzz8Hgd4jDYsW_DWD4VjoUCbvcmTgVNoglMybylWo-BRC3zoleCDaxQS1sryOQwYDBerA/exec';
+      const STORAGE_PREFIX = 'chimei_ebp_student_';
+      const LAST_ID_KEY = 'chimei_ebp_last_student_id';
+      const CATEGORIES = ['Ask', 'Acquire', 'Appraise', 'Apply', 'Assess'];
+      const DIFF_LABELS = { easy: '簡單 Easy', medium: '中等 Medium', hard: '困難 Hard' };
+
+      const AI_SUPERVISOR_CMD = 'https://gemini.google.com/customize/skills/d/1waC1jktbkCh3IqcYwskz7Cwix8UX-aHh?usp=sharing 我選的是第 X 篇，請幫我評估我的眼光好不好？';
+
+      const PUBMED_PRESETS = {
+        'schizo-social': {
+          p: 'schizophrenia, psychotic disorders, severe mental illness',
+          i: 'occupational therapy, social skills training, community integration',
+          o: 'social functioning, daily living'
+        },
+        'depress-lifestyle': {
+          p: 'major depressive disorder, depression, mood disorders',
+          i: 'occupational therapy, lifestyle redesign, behavioral activation',
+          o: 'occupational balance, quality of life'
+        },
+        'acute-sensory': {
+          p: 'psychiatric inpatient, acute psychiatry, agitation',
+          i: 'sensory modulation, sensory room, occupational therapy',
+          o: 'de-escalation, emotional regulation'
+        },
+        'cog-remed': {
+          p: 'schizophrenia, psychiatric rehabilitation',
+          i: 'cognitive remediation, cognitive adaptation, occupational therapy',
+          o: 'instrumental activities of daily living, functional outcome'
+        }
+      };
+
+      let activeT0Session = null; // { batch, studentId, studentName, questions }
+      let activeT2Session = null; // { record, shuffledItems: [{ q, optionsWithOrigIdx }] }
+
+      // ---------- Utilities ----------
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => el.classList.remove('show'), 3400);
+      }
+
+      async function copyText(text, successMsg) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          showToast(successMsg);
+        } catch (err) {
+          showToast('複製失敗，請手動選取上方文字複製。');
+        }
+      }
+
+      function getStorageKey(studentId) {
+        return STORAGE_PREFIX + String(studentId).trim().toUpperCase();
+      }
+
+      function loadStudentRecord(studentId) {
+        if (!studentId) return null;
+        try {
+          const raw = localStorage.getItem(getStorageKey(studentId));
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function saveStudentRecord(record) {
+        const key = getStorageKey(record.studentId);
+        localStorage.setItem(key, JSON.stringify(record));
+        localStorage.setItem(LAST_ID_KEY, String(record.studentId).trim());
+      }
+
+      function findQuestionById(id) {
+        return (window.EBP_QUESTIONS || []).find(q => q.id === id) || null;
+      }
+
+      async function postToGAS(payload) {
+        try {
+          await fetch(GAS_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: {
+              'Content-Type': 'text/plain;charset=utf-8'
+            },
+            body: JSON.stringify(payload)
+          });
+          return true;
+        } catch (err) {
+          console.error('GAS POST error:', err);
+          return false;
+        }
+      }
+
+      // ---------- Station Lock / Unlock Management ----------
+      function setStationsUnlocked(unlocked, t2Done = false) {
+        ['station-2', 'station-3', 'station-4'].forEach(id => {
+          const el = document.getElementById(id);
+          if (unlocked) {
+            el.classList.remove('is-locked');
+          } else {
+            el.classList.add('is-locked');
+          }
+        });
+
+        const s1 = document.getElementById('status-s1');
+        const s2 = document.getElementById('status-s2');
+        const s3 = document.getElementById('status-s3');
+        const s4 = document.getElementById('status-s4');
+
+        if (unlocked) {
+          document.getElementById('nav-s1').classList.add('done');
+          s1.textContent = '已完成';
+          ['nav-s2', 'nav-s3', 'nav-s4'].forEach(id => document.getElementById(id).classList.remove('locked'));
+          s2.textContent = '已解鎖';
+          s3.textContent = '已解鎖';
+          if (t2Done) {
+            document.getElementById('nav-s4').classList.add('done');
+            s4.textContent = '已完成';
+          } else {
+            s4.textContent = '待施測';
+          }
+        } else {
+          s1.textContent = '待施測';
+          ['nav-s2', 'nav-s3', 'nav-s4'].forEach(id => {
+            document.getElementById(id).classList.add('locked');
+            document.getElementById(id).classList.remove('done');
+          });
+          s2.textContent = '未解鎖';
+          s3.textContent = '未解鎖';
+          s4.textContent = '未解鎖';
+        }
+      }
+
+      // ---------- Stratified Random Sampling (T0) ----------
+      // Strictly: 1 from each of Ask, Acquire, Appraise, Apply, Assess
+      // Strictly: 1 easy + 2 medium + 2 hard
+      function drawStratifiedQuestions() {
+        const bank = window.EBP_QUESTIONS || [];
+        const shuffledCats = shuffleArray(CATEGORIES);
+        const difficulties = shuffleArray(['easy', 'medium', 'medium', 'hard', 'hard']);
+
+        const selected = [];
+        for (let i = 0; i < 5; i++) {
+          const cat = shuffledCats[i];
+          const diff = difficulties[i];
+          const pool = bank.filter(q => q.category === cat && q.difficulty === diff);
+          if (pool.length === 0) {
+            throw new Error(`題庫缺少組合：${cat} / ${diff}`);
+          }
+          const picked = pool[Math.floor(Math.random() * pool.length)];
+          selected.push(picked);
+        }
+
+        // Present in 5As canonical order (Ask -> Acquire -> Appraise -> Apply -> Assess)
+        selected.sort((a, b) => CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category));
+        return selected;
+      }
+
+      // ---------- Render Quiz Helper ----------
+      function renderQuizItems(container, items, namePrefix) {
+        container.innerHTML = '';
+        items.forEach((item, idx) => {
+          const q = item.q || item;
+          const opts = item.optionsWithOrigIdx
+            ? item.optionsWithOrigIdx
+            : q.options.map((text, origIdx) => ({ text, origIdx }));
+
+          const card = document.createElement('div');
+          card.className = 'quiz-item';
+          card.innerHTML = `
+            <div class="quiz-meta">
+              <span class="badge badge-cat">第 ${idx + 1} 題｜${escapeHtml(q.category)}</span>
+              <span class="badge badge-${escapeHtml(q.difficulty)}">${escapeHtml(DIFF_LABELS[q.difficulty] || q.difficulty)}</span>
+            </div>
+            <p class="quiz-q-text">${escapeHtml(q.question)}</p>
+            <div class="options-group"></div>
+          `;
+
+          const optGroup = card.querySelector('.options-group');
+          const letters = ['A', 'B', 'C', 'D'];
+          opts.forEach((optObj, optPos) => {
+            const label = document.createElement('label');
+            label.className = 'option-label';
+            label.innerHTML = `
+              <input type="radio" name="${namePrefix}-${idx}" value="${optPos}" />
+              <span><strong>(${letters[optPos]})</strong> ${escapeHtml(optObj.text)}</span>
+            `;
+            const radio = label.querySelector('input');
+            radio.addEventListener('change', () => {
+              optGroup.querySelectorAll('.option-label').forEach(l => l.classList.remove('selected'));
+              label.classList.add('selected');
+            });
+            optGroup.appendChild(label);
+          });
+
+          container.appendChild(card);
+        });
+      }
+
+      // ---------- Station 1: T0 Pre-Test ----------
+      function showT0Result(record, gasSentNow) {
+        document.getElementById('t0-identity-panel').classList.add('hidden');
+        document.getElementById('t0-quiz-area').classList.add('hidden');
+        document.getElementById('t0-result-area').classList.remove('hidden');
+
+        const pct = Math.round((record.t0Score / 5) * 100);
+        const statusText = gasSentNow
+          ? '✅ 前測作答已自動傳送至後端教學紀錄系統（GAS），並已綁定學號儲存於本機。'
+          : '✅ 已從本機紀錄載入您先前的 T0 前測結果。';
+
+        document.getElementById('t0-score-box').innerHTML = `
+          <div style="font-size:1.15rem; font-weight:700; margin-bottom:6px;">
+            🎯 ${escapeHtml(record.batch)} 梯次｜${escapeHtml(record.studentName)}（${escapeHtml(record.studentId)}）T0 前測完成
+          </div>
+          <div style="font-size:1.55rem; font-weight:700; margin:6px 0;">
+            前測成績：${record.t0Score} / 5 題（${pct} 分）
+          </div>
+          <div style="font-size:0.96rem;">${statusText}</div>
+        `;
+
+        document.getElementById('t2-student-id').value = record.studentId;
+        setStationsUnlocked(true, Boolean(record.t2Completed));
+      }
+
+      document.getElementById('btn-start-t0').addEventListener('click', () => {
+        const batch = document.getElementById('t0-batch').value.trim();
+        const studentId = document.getElementById('t0-student-id').value.trim();
+        const studentName = document.getElementById('t0-student-name').value.trim();
+
+        if (!batch || !studentId || !studentName) {
+          showToast('請完整填寫實習梯次、學號與姓名再開始前測。');
+          return;
+        }
+
+        const existing = loadStudentRecord(studentId);
+        if (existing && existing.t0Completed) {
+          showToast('偵測到此學號已完成 T0 前測，已為您恢復紀錄並解鎖教學區！');
+          showT0Result(existing, false);
+          if (existing.t2Completed) {
+            renderT2Results(existing, false);
+          }
+          return;
+        }
+
+        const questions = drawStratifiedQuestions();
+        activeT0Session = { batch, studentId, studentName, questions };
+
+        document.getElementById('t0-identity-panel').classList.add('hidden');
+        document.getElementById('t0-quiz-area').classList.remove('hidden');
+        document.getElementById('t0-banner-info').innerHTML = `
+          正在施測：<strong>${escapeHtml(batch)}</strong>｜<strong>${escapeHtml(studentName)}（${escapeHtml(studentId)}）</strong><br/>
+          本測驗已依「5As 各 1 題」及「1 簡單 + 2 中等 + 2 困難」隨機抽題完成，請依目前實務理解作答。
+        `;
+
+        renderQuizItems(document.getElementById('t0-questions-container'), questions, 't0-q');
+        showToast('已抽出專屬 5 題 T0 前測試題！');
+      });
+
+      document.getElementById('btn-restore-session').addEventListener('click', () => {
+        const studentId = document.getElementById('t0-student-id').value.trim();
+        if (!studentId) {
+          showToast('請先在「學號」欄位輸入您先前的學號。');
+          return;
+        }
+        const existing = loadStudentRecord(studentId);
+        if (!existing || !existing.t0Completed) {
+          showToast('此瀏覽器尚未找到該學號的 T0 完成紀錄，請先填寫資料並開始前測。');
+          return;
+        }
+        showT0Result(existing, false);
+        if (existing.t2Completed) {
+          renderT2Results(existing, false);
+        }
+        showToast('已恢復前測紀錄並解鎖第 2～4 站！');
+      });
+
+      document.getElementById('btn-submit-t0').addEventListener('click', async () => {
+        if (!activeT0Session) return;
+        const { batch, studentId, studentName, questions } = activeT0Session;
+        const answers = [];
+
+        for (let i = 0; i < questions.length; i++) {
+          const checked = document.querySelector(`input[name="t0-q-${i}"]:checked`);
+          if (!checked) {
+            showToast(`請先完成第 ${i + 1} 題作答再送出。`);
+            return;
+          }
+          answers.push(Number(checked.value));
+        }
+
+        let t0Score = 0;
+        const domainResults = {};
+        const questionIds = [];
+        questions.forEach((q, idx) => {
+          const correct = answers[idx] === q.answerIndex;
+          if (correct) t0Score += 1;
+          domainResults[q.category] = correct ? 1 : 0;
+          questionIds.push(q.id);
+        });
+
+        const timestamp = new Date().toISOString();
+        const record = {
+          batch,
+          studentId,
+          studentName,
+          questionIds,
+          t0Answers: answers,
+          t0Score,
+          t0Percentage: Math.round((t0Score / 5) * 100),
+          t0DomainResults: domainResults,
+          t0Timestamp: timestamp,
+          t0Completed: true,
+          t2Completed: false
+        };
+
+        saveStudentRecord(record);
+
+        const btn = document.getElementById('btn-submit-t0');
+        btn.disabled = true;
+        btn.textContent = '傳送成績並解鎖中...';
+
+        await postToGAS({
+          testType: 'T0',
+          batch,
+          studentId,
+          studentName,
+          score: t0Score,
+          total: 5,
+          percentage: record.t0Percentage,
+          questionIds,
+          answers,
+          domainResults,
+          timestamp
+        });
+
+        btn.disabled = false;
+        btn.textContent = '送出 T0 前測並解鎖教學區';
+
+        showT0Result(record, true);
+        showToast('T0 前測完成！第 2～4 站已全面解鎖。');
+      });
+
+      // ---------- Station 2: 5As Accordion & PubMed Builder ----------
+      document.querySelectorAll('#five-as-accordion .acc-trigger').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('.acc-card');
+          const isOpen = card.classList.toggle('open');
+          btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+      });
+
+      document.getElementById('btn-expand-all').addEventListener('click', () => {
+        document.querySelectorAll('#five-as-accordion .acc-card').forEach(card => {
+          card.classList.add('open');
+          card.querySelector('.acc-trigger').setAttribute('aria-expanded', 'true');
+        });
+      });
+
+      document.getElementById('btn-collapse-all').addEventListener('click', () => {
+        document.querySelectorAll('#five-as-accordion .acc-card').forEach(card => {
+          card.classList.remove('open');
+          card.querySelector('.acc-trigger').setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      function formatBooleanGroup(raw) {
+        const terms = raw
+          .split(/[,，\n]+/)
+          .map(s => s.trim())
+          .filter(Boolean)
+          .map(term => (/\s/.test(term) && !term.startsWith('"') ? `"${term}"[Title/Abstract]` : `${term}[Title/Abstract]`));
+        if (terms.length === 0) return '';
+        return terms.length === 1 ? terms[0] : `(${terms.join(' OR ')})`;
+      }
+
+      function updatePubmedQuery() {
+        const pGroup = formatBooleanGroup(document.getElementById('pm-p').value);
+        const iGroup = formatBooleanGroup(document.getElementById('pm-i').value);
+        const oGroup = formatBooleanGroup(document.getElementById('pm-o').value);
+        const recent = document.getElementById('pm-recent').checked;
+        const studyFilter = document.getElementById('pm-study-filter').checked;
+
+        const parts = [];
+        if (pGroup) parts.push(pGroup);
+        if (iGroup) parts.push(iGroup);
+        if (oGroup) parts.push(oGroup);
+
+        if (studyFilter) {
+          parts.push('("systematic review"[Publication Type] OR "meta-analysis"[Publication Type] OR "randomized controlled trial"[Publication Type] OR randomized[Title/Abstract])');
+        }
+        if (recent) {
+          parts.push('("last 5 years"[PDat])');
+        }
+
+        const query = parts.join(' AND ') || '請至少輸入 P 與 I 關鍵字';
+        document.getElementById('pm-output').textContent = query;
+        const url = `https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(query)}`;
+        document.getElementById('btn-open-pubmed').href = url;
+        return query;
+      }
+
+      ['pm-p', 'pm-i', 'pm-o'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updatePubmedQuery);
+      });
+      ['pm-recent', 'pm-study-filter'].forEach(id => {
+        document.getElementById(id).addEventListener('change', updatePubmedQuery);
+      });
+      document.querySelectorAll('.chip-btn[data-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const preset = PUBMED_PRESETS[btn.dataset.preset];
+          if (!preset) return;
+          document.getElementById('pm-p').value = preset.p;
+          document.getElementById('pm-i').value = preset.i;
+          document.getElementById('pm-o').value = preset.o;
+          updatePubmedQuery();
+          showToast('已套用情境關鍵字組合！');
+        });
+      });
+
+      document.getElementById('btn-copy-pubmed').addEventListener('click', () => {
+        const q = updatePubmedQuery();
+        copyText(q, '✅ PubMed 布林檢索式已複製到剪貼簿！');
+      });
+
+      document.getElementById('btn-copy-reading-prompt').addEventListener('click', () => {
+        const txt = document.getElementById('reading-prompt-text').textContent.trim();
+        copyText(txt, '✅ 英文摘要結構化整理指令已複製到剪貼簿！');
+      });
+
+      // ---------- Station 3: AI Clinical Supervisor Copy ----------
+      document.getElementById('btn-copy-ai-prompt').addEventListener('click', () => {
+        copyText(AI_SUPERVISOR_CMD, '✅ AI 臨床督導啟動指令已複製！請前往 Gemini 貼上並將「第 X 篇」改為您的篇號。');
+      });
+
+      // ---------- Station 4: T2 Post-Test & Self-Efficacy ----------
+      document.getElementById('btn-load-t2').addEventListener('click', () => {
+        const studentId = document.getElementById('t2-student-id').value.trim();
+        const msgEl = document.getElementById('t2-lookup-msg');
+        msgEl.classList.add('hidden');
+
+        if (!studentId) {
+          msgEl.textContent = '請先輸入學號。';
+          msgEl.classList.remove('hidden');
+          return;
+        }
+
+        const record = loadStudentRecord(studentId);
+        if (!record || !record.t0Completed || !Array.isArray(record.questionIds)) {
+          msgEl.textContent = '在本瀏覽器的 localStorage 中找不到該學號的 T0 前測紀錄。請確認是否與第 1 站使用同一瀏覽器及完全相同的學號，或先完成第 1 站前測。';
+          msgEl.classList.remove('hidden');
+          return;
+        }
+
+        if (record.t2Completed) {
+          renderT2Results(record, false);
+          showToast('已載入您先前完成的 T2 後測與完整詳解！');
+          return;
+        }
+
+        const shuffledItems = record.questionIds.map(id => {
+          const q = findQuestionById(id);
+          const optionsWithOrigIdx = shuffleArray(
+            q.options.map((text, origIdx) => ({ text, origIdx }))
+          );
+          return { q, optionsWithOrigIdx };
+        });
+
+        activeT2Session = { record, shuffledItems };
+
+        document.getElementById('t2-lookup-panel').classList.add('hidden');
+        document.getElementById('t2-quiz-area').classList.remove('hidden');
+        document.getElementById('t2-banner-info').innerHTML = `
+          已從本機調出 <strong>${escapeHtml(record.batch)}｜${escapeHtml(record.studentName)}（${escapeHtml(record.studentId)}）</strong> 之 T0 專屬 5 題（每題 4 個選項順序已重新隨機洗牌）。
+        `;
+
+        renderQuizItems(document.getElementById('t2-questions-container'), shuffledItems, 't2-q');
+        showToast('T2 後測試題與選項洗牌載入完成！');
+      });
+
+      function renderT2Results(record, gasSentNow) {
+        document.getElementById('t2-lookup-panel').classList.add('hidden');
+        document.getElementById('t2-quiz-area').classList.add('hidden');
+        document.getElementById('t2-result-area').classList.remove('hidden');
+
+        const deltaScore = record.t2Score - record.t0Score;
+        const deltaPct = record.t2Percentage - record.t0Percentage;
+        const deltaSign = deltaScore > 0 ? `+${deltaScore}` : `${deltaScore}`;
+        const deltaPctSign = deltaPct > 0 ? `+${deltaPct}` : `${deltaPct}`;
+
+        document.getElementById('t2-upload-status').innerHTML = gasSentNow
+          ? '✅ T2 後測成績與自我效能評估已傳送至後端教學紀錄系統（GAS）並存檔完成！'
+          : '✅ 已從本機紀錄載入您的 T2 後測對照與詳解報告。';
+
+        const likert = record.likert || {};
+        document.getElementById('t2-comparison-card').innerHTML = `
+          <div class="callout callout-info" style="background: rgba(255,255,255,0.92);">
+            <h3 style="margin:0 0 8px; color: var(--morandi-primary-dark);">📈 前後測進步對照卡片（${escapeHtml(record.batch)}｜${escapeHtml(record.studentName)} ${escapeHtml(record.studentId)}）</h3>
+            <div class="compare-grid">
+              <div class="stat-box">
+                <div class="stat-label">T0 起點前測</div>
+                <div class="stat-value">${record.t0Score} / 5 <span style="font-size:1rem;">(${record.t0Percentage}分)</span></div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">T2 結案後測</div>
+                <div class="stat-value">${record.t2Score} / 5 <span style="font-size:1rem;">(${record.t2Percentage}分)</span></div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">學習進步幅度</div>
+                <div class="stat-value" style="color:${deltaScore >= 0 ? '#047857' : '#b91c1c'};">${deltaSign} 題 <span style="font-size:1rem;">(${deltaPctSign}分)</span></div>
+              </div>
+            </div>
+            <div style="font-size:0.98rem; color: var(--text-secondary);">
+              <strong>自我效能回饋（1–5 分）：</strong>
+              EBP 臨床推理信心度 <strong>${likert.confidence || '-'}</strong> 分 ｜
+              期刊閱讀效率提升度 <strong>${likert.readingEfficiency || '-'}</strong> 分 ｜
+              系統易用性評價 <strong>${likert.usability || '-'}</strong> 分
+            </div>
+          </div>
+        `;
+
+        const expContainer = document.getElementById('t2-explanations-container');
+        expContainer.innerHTML = '';
+
+        const detailList = record.t2DetailReview || [];
+        detailList.forEach((item, idx) => {
+          const q = findQuestionById(item.questionId);
+          if (!q) return;
+          const isCorrect = item.isCorrect;
+          const userOptText = q.options[item.chosenOrigIndex] || '未作答';
+          const correctOptText = q.options[q.answerIndex] || '';
+
+          const div = document.createElement('div');
+          div.className = `review-card ${isCorrect ? 'is-correct' : 'is-wrong'}`;
+          div.innerHTML = `
+            <div class="quiz-meta">
+              <span class="badge badge-cat">第 ${idx + 1} 題｜${escapeHtml(q.category)}（${escapeHtml(q.id)}）</span>
+              <span class="badge badge-${escapeHtml(q.difficulty)}">${escapeHtml(DIFF_LABELS[q.difficulty] || q.difficulty)}</span>
+              <span class="badge" style="background:${isCorrect ? '#d1fae5' : '#fee2e2'}; color:${isCorrect ? '#065f46' : '#991b1b'};">
+                ${isCorrect ? '✔ 答對' : '✘ 需訂正'}
+              </span>
+            </div>
+            <p class="quiz-q-text">${escapeHtml(q.question)}</p>
+            <p style="margin:6px 0;"><strong>您的作答：</strong>${escapeHtml(userOptText)}</p>
+            <p style="margin:6px 0; color:#065f46;"><strong>正確答案：</strong>${escapeHtml(correctOptText)}</p>
+            <div class="review-source">📚 對應講義與權威出處：${escapeHtml(q.source)}</div>
+            <div class="review-explain"><strong>解析：</strong>${escapeHtml(q.explanation)}</div>
+          `;
+          expContainer.appendChild(div);
+        });
+
+        setStationsUnlocked(true, true);
+      }
+
+      document.getElementById('btn-submit-t2').addEventListener('click', async () => {
+        if (!activeT2Session) return;
+        const { record, shuffledItems } = activeT2Session;
+
+        const chosenOrigAnswers = [];
+        const t2DetailReview = [];
+        let t2Score = 0;
+        const t2DomainResults = {};
+
+        for (let i = 0; i < shuffledItems.length; i++) {
+          const checked = document.querySelector(`input[name="t2-q-${i}"]:checked`);
+          if (!checked) {
+            showToast(`請先完成第 ${i + 1} 題後測作答。`);
+            return;
+          }
+          const pos = Number(checked.value);
+          const item = shuffledItems[i];
+          const chosenOrigIndex = item.optionsWithOrigIdx[pos].origIdx;
+          const isCorrect = chosenOrigIndex === item.q.answerIndex;
+          if (isCorrect) t2Score += 1;
+
+          chosenOrigAnswers.push(chosenOrigIndex);
+          t2DomainResults[item.q.category] = isCorrect ? 1 : 0;
+          t2DetailReview.push({
+            questionId: item.q.id,
+            chosenOrigIndex,
+            correctOrigIndex: item.q.answerIndex,
+            isCorrect
+          });
+        }
+
+        const conf = document.querySelector('input[name="likert-confidence"]:checked');
+        const read = document.querySelector('input[name="likert-reading"]:checked');
+        const usab = document.querySelector('input[name="likert-usability"]:checked');
+        if (!conf || !read || !usab) {
+          showToast('請完成下方 3 題自我效能與系統評價李克特量表。');
+          return;
+        }
+
+        const likert = {
+          confidence: Number(conf.value),
+          readingEfficiency: Number(read.value),
+          usability: Number(usab.value)
+        };
+
+        const timestamp = new Date().toISOString();
+        const updatedRecord = {
+          ...record,
+          t2AnswersOrigIdx: chosenOrigAnswers,
+          t2Score,
+          t2Percentage: Math.round((t2Score / 5) * 100),
+          t2DomainResults,
+          t2DetailReview,
+          likert,
+          t2Timestamp: timestamp,
+          t2Completed: true
+        };
+
+        saveStudentRecord(updatedRecord);
+
+        const btn = document.getElementById('btn-submit-t2');
+        btn.disabled = true;
+        btn.textContent = '傳送資料並產生詳解中...';
+
+        await postToGAS({
+          testType: 'T2',
+          batch: updatedRecord.batch,
+          studentId: updatedRecord.studentId,
+          studentName: updatedRecord.studentName,
+          t0Score: updatedRecord.t0Score,
+          t2Score: updatedRecord.t2Score,
+          scoreDelta: updatedRecord.t2Score - updatedRecord.t0Score,
+          percentage: updatedRecord.t2Percentage,
+          questionIds: updatedRecord.questionIds,
+          answers: chosenOrigAnswers,
+          domainResults: t2DomainResults,
+          likert,
+          timestamp
+        });
+
+        btn.disabled = false;
+        btn.textContent = '送出 T2 後測並查看進步對照與完整詳解';
+
+        renderT2Results(updatedRecord, true);
+        showToast('🎉 T2 結案能力驗證完成！已顯示對照分析與完整詳解。');
+      });
+
+      // ---------- Init ----------
+      updatePubmedQuery();
+
+      const lastId = localStorage.getItem(LAST_ID_KEY);
+      if (lastId) {
+        const lastRecord = loadStudentRecord(lastId);
+        if (lastRecord && lastRecord.t0Completed) {
+          document.getElementById('t0-batch').value = lastRecord.batch || '';
+          document.getElementById('t0-student-id').value = lastRecord.studentId || '';
+          document.getElementById('t0-student-name').value = lastRecord.studentName || '';
+          showT0Result(lastRecord, false);
+          if (lastRecord.t2Completed) {
+            renderT2Results(lastRecord, false);
+          }
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
