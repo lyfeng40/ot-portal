@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>奇美醫院精神醫學部職能治療－實證醫學 (EBP) 實習生自助導航與學習評估系統 v2.4（2026.12 更新）</title>
+  <title>奇美醫院精神醫學部職能治療－實證醫學 (EBP) 實習生自助導航與學習評估系統 v3.0（2026.12 遊戲化翻轉版）</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -515,11 +515,144 @@
     .report-spec-list {
       margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px;
     }
+
+    /* v3.0 Confidence-Based Assessment */
+    .confidence-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      background: #f8fbfc;
+      border: 1px dashed rgba(74, 124, 140, 0.35);
+    }
+    .confidence-label {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--morandi-primary-dark);
+      margin-bottom: 10px;
+    }
+    .confidence-btn-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .conf-btn {
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 2px solid rgba(74, 124, 140, 0.25);
+      background: #ffffff;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .conf-btn:hover { transform: translateY(-1px); }
+    .conf-btn.conf-sure.selected {
+      border-color: var(--morandi-primary-dark);
+      background: rgba(74, 124, 140, 0.16);
+      color: var(--morandi-primary-dark);
+      box-shadow: 0 3px 10px rgba(54, 95, 109, 0.18);
+    }
+    .conf-btn.conf-guess.selected {
+      border-color: #d97706;
+      background: #fef3c7;
+      color: #92400e;
+      box-shadow: 0 3px 10px rgba(217, 119, 6, 0.16);
+    }
+
+    /* v3.0 Misconception Badge, Radar Chart & Certificate */
+    .badge-misconception {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #f87171;
+    }
+    .results-dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      align-items: stretch;
+      margin: 14px 0 20px;
+    }
+    .radar-card {
+      background: #ffffff;
+      border: 1px solid rgba(74, 124, 140, 0.26);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .radar-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .legend-line-t0 { width: 22px; height: 0; border-top: 3px dashed #64748b; display: inline-block; }
+    .legend-line-t2 { width: 22px; height: 10px; background: rgba(107, 163, 181, 0.38); border: 2px solid #4a7c8c; border-radius: 3px; display: inline-block; }
+
+    .cert-showcase {
+      background:
+        radial-gradient(circle at 12% 18%, rgba(107, 163, 181, 0.28) 0%, transparent 48%),
+        radial-gradient(circle at 88% 82%, rgba(74, 124, 140, 0.25) 0%, transparent 50%),
+        linear-gradient(135deg, #f8fcfd 0%, #eaf4f7 55%, #f5fafb 100%);
+      border: 2px solid var(--morandi-primary);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: 0 14px 30px rgba(74, 124, 140, 0.16);
+      margin-bottom: 22px;
+    }
+    .cert-inner-frame {
+      border: 1.5px dashed rgba(74, 124, 140, 0.55);
+      border-radius: var(--radius-md);
+      padding: 24px 26px;
+      background: rgba(255, 255, 255, 0.72);
+      position: relative;
+    }
+    .cert-header-row {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 14px;
+      border-bottom: 2px solid rgba(74, 124, 140, 0.22);
+      padding-bottom: 14px; margin-bottom: 16px;
+    }
+    .cert-seal {
+      width: 84px; height: 84px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--morandi-primary), var(--tiffany-accent));
+      color: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.74rem; text-align: center; line-height: 1.25;
+      border: 3px double rgba(255, 255, 255, 0.85);
+      box-shadow: 0 6px 16px rgba(74, 124, 140, 0.3);
+      flex-shrink: 0;
+    }
+    .cert-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .cert-meta-item {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(74, 124, 140, 0.2);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+    }
+    .cert-meta-label { font-size: 0.85rem; color: var(--text-secondary); }
+    .cert-meta-val { font-size: 1.06rem; font-weight: 700; color: var(--text-main); }
+    .cert-footer-row {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding-top: 10px;
+    }
+
     .hidden { display: none !important; }
     .footer { text-align: center; padding: 20px 16px 36px; color: var(--text-secondary); font-size: 0.94rem; line-height: 1.7; }
 
     @media (max-width: 820px) {
-      .module-grid, .grid-2x2, .grid-3col, .compare-grid { grid-template-columns: 1fr; }
+      .module-grid, .grid-2x2, .grid-3col, .compare-grid, .results-dashboard-grid, .confidence-btn-row { grid-template-columns: 1fr; }
       .likert-scale { grid-template-columns: 1fr; }
       .likert-option { flex-direction: row; justify-content: flex-start; padding: 10px 12px; }
     }
@@ -532,7 +665,7 @@
       <div class="header-top-row">
         <div class="badge-group">
           <div class="hospital-badge">🏥 奇美醫院精神醫學部職能治療實習教學系統（永康總院／樹林院區）</div>
-          <div class="author-badge">✍️ 製作者：職能治療師 李宜峰 ｜ 版本：v2.4（2026.12 更新）</div>
+          <div class="author-badge">✍️ 製作者：職能治療師 李宜峰 ｜ 版本：v3.0（2026.12 遊戲化翻轉版）</div>
         </div>
         <div class="header-actions">
           <button class="btn-ghost-light" type="button" id="btn-open-qr">📱 手機掃碼開啟（QR Code）</button>
@@ -1156,7 +1289,7 @@
 
   <footer class="footer">
     <div>奇美醫院精神醫學部職能治療實習教學系統（永康總院／樹林院區）｜實證醫學 (EBP) 自助導航與評估模組</div>
-    <div style="font-weight: 600; color: var(--morandi-primary-dark); margin-top: 4px;">製作者：職能治療師 李宜峰 ｜ 系統版本：v2.4（2026.12 更新）</div>
+    <div style="font-weight: 600; color: var(--morandi-primary-dark); margin-top: 4px;">製作者：職能治療師 李宜峰 ｜ 系統版本：v3.0（2026.12 遊戲化翻轉版）</div>
   </footer>
 
   <!-- 手機掃碼開啟 QR Code Modal -->
@@ -1398,9 +1531,11 @@
         return selected;
       }
 
+      let t0AdvanceTimer = null;
+
       function renderSingleT0Question() {
         if (!activeT0Session) return;
-        const { questions, answers, currentIdx } = activeT0Session;
+        const { questions, answers, confidences, currentIdx } = activeT0Session;
         const q = questions[currentIdx];
         const letters = ['A', 'B', 'C', 'D'];
 
@@ -1409,23 +1544,47 @@
         questions.forEach((_, idx) => {
           const dot = document.createElement('button');
           dot.type = 'button';
-          dot.className = 'step-dot' + (answers[idx] !== null ? ' answered' : '') + (idx === currentIdx ? ' current' : '');
+          const isComplete = answers[idx] !== null && confidences[idx] !== null;
+          dot.className = 'step-dot' + (isComplete ? ' answered' : '') + (idx === currentIdx ? ' current' : '');
           dot.textContent = String(idx + 1);
           dot.addEventListener('click', () => {
+            clearTimeout(t0AdvanceTimer);
             activeT0Session.currentIdx = idx;
             renderSingleT0Question();
           });
           dotsWrap.appendChild(dot);
         });
 
+        const curConf = confidences[currentIdx];
         const viewport = document.getElementById('t0-single-q-viewport');
         viewport.innerHTML = `
           <div class="single-q-card">
             <div><span class="badge badge-cat">第 ${currentIdx + 1} 題 / 共 5 題｜${escapeHtml(q.category)}</span></div>
             <p class="quiz-q-text">${escapeHtml(q.question)}</p>
             <div class="options-group" id="single-q-opts"></div>
+            <div class="confidence-box">
+              <div class="confidence-label">這題的作答把握度：</div>
+              <div class="confidence-btn-row">
+                <button type="button" class="conf-btn conf-sure${curConf === 'sure' ? ' selected' : ''}" data-conf="sure">🎯 我很確定</button>
+                <button type="button" class="conf-btn conf-guess${curConf === 'guess' ? ' selected' : ''}" data-conf="guess">🤔 我用猜的</button>
+              </div>
+            </div>
           </div>
         `;
+
+        function tryAutoAdvanceT0() {
+          clearTimeout(t0AdvanceTimer);
+          if (activeT0Session.answers[currentIdx] !== null && activeT0Session.confidences[currentIdx] !== null) {
+            if (currentIdx < questions.length - 1) {
+              t0AdvanceTimer = setTimeout(() => {
+                activeT0Session.currentIdx = currentIdx + 1;
+                renderSingleT0Question();
+              }, 240);
+            } else {
+              renderSingleT0Question();
+            }
+          }
+        }
 
         const optGroup = document.getElementById('single-q-opts');
         q.options.forEach((optText, optPos) => {
@@ -1435,16 +1594,29 @@
           label.innerHTML = `<input type="radio" name="t0-single" value="${optPos}" ${isChecked ? 'checked' : ''} /><span><strong>(${letters[optPos]})</strong> ${escapeHtml(optText)}</span>`;
           label.querySelector('input').addEventListener('change', () => {
             activeT0Session.answers[currentIdx] = optPos;
-            if (currentIdx < questions.length - 1) {
-              setTimeout(() => {
-                activeT0Session.currentIdx = currentIdx + 1;
-                renderSingleT0Question();
-              }, 240);
+            optGroup.querySelectorAll('.option-label').forEach(l => l.classList.remove('selected'));
+            label.classList.add('selected');
+            if (activeT0Session.confidences[currentIdx] === null) {
+              showToast('請點選把握度：我很確定 或 我用猜的');
             } else {
-              renderSingleT0Question();
+              tryAutoAdvanceT0();
             }
           });
           optGroup.appendChild(label);
+        });
+
+        viewport.querySelectorAll('.conf-btn').forEach(cBtn => {
+          cBtn.addEventListener('click', () => {
+            const val = cBtn.dataset.conf;
+            activeT0Session.confidences[currentIdx] = val;
+            viewport.querySelectorAll('.conf-btn').forEach(b => b.classList.remove('selected'));
+            cBtn.classList.add('selected');
+            if (activeT0Session.answers[currentIdx] === null) {
+              showToast('請同時選擇答案選項 (A~D)');
+            } else {
+              tryAutoAdvanceT0();
+            }
+          });
         });
 
         document.getElementById('btn-t0-prev').disabled = currentIdx === 0;
@@ -1461,6 +1633,7 @@
 
       document.getElementById('btn-t0-prev').addEventListener('click', () => {
         if (activeT0Session && activeT0Session.currentIdx > 0) {
+          clearTimeout(t0AdvanceTimer);
           activeT0Session.currentIdx -= 1;
           renderSingleT0Question();
         }
@@ -1473,7 +1646,12 @@
           showToast('請先選擇本題答案再前往下一題。');
           return;
         }
+        if (activeT0Session.confidences[idx] === null) {
+          showToast('請點選把握度：我很確定 或 我用猜的');
+          return;
+        }
         if (idx < activeT0Session.questions.length - 1) {
+          clearTimeout(t0AdvanceTimer);
           activeT0Session.currentIdx += 1;
           renderSingleT0Question();
         }
@@ -1487,12 +1665,20 @@
 
         const pct = Math.round((record.t0Score / 5) * 100);
         const backupCode = Array.isArray(record.questionIds) ? record.questionIds.join('-') : '';
+        const confArr = Array.isArray(record.t0Confidences) ? record.t0Confidences : [];
+        const sureCount = confArr.filter(c => c === 'sure').length;
+        const guessCount = confArr.filter(c => c === 'guess').length;
+        const confHtml = confArr.length === 5
+          ? `<div style="margin:6px 0; font-size:0.96rem; color: var(--morandi-primary-dark);"><strong>作答信心度分佈：</strong>確定題數 <strong>${sureCount}</strong> 題、猜測題數 <strong>${guessCount}</strong> 題（高信心誤判題目將於第 4 站結案時標註迷思校正）</div>`
+          : '';
+
         document.getElementById('s1-collapsed-text').textContent =
           `✔ 第 1 站已完成｜${record.batch} ${record.studentName}（${record.studentId}）T0 前測成績：${record.t0Score} / 5 題`;
 
         document.getElementById('t0-score-box').innerHTML = `
           <div style="font-size:1.12rem; font-weight:700;">🎯 ${escapeHtml(record.batch)}｜${escapeHtml(record.studentName)}（${escapeHtml(record.studentId)}）T0 前測完成</div>
           <div style="font-size:1.5rem; font-weight:700; margin:4px 0;">前測成績：${record.t0Score} / 5 題（${pct} 分）</div>
+          ${confHtml}
           <div style="margin:10px 0 8px; display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
             <span><strong>專屬題組備份碼（跨設備還原用）：</strong></span>
             <code class="backup-code-chip">${escapeHtml(backupCode)}</code>
@@ -1545,6 +1731,7 @@
         activeT0Session = {
           batch, studentId, studentName, consent, questions,
           answers: [null, null, null, null, null],
+          confidences: [null, null, null, null, null],
           currentIdx: 0
         };
         document.getElementById('t0-identity-panel').classList.add('hidden');
@@ -1567,24 +1754,51 @@
 
       document.getElementById('btn-submit-t0').addEventListener('click', async () => {
         if (!activeT0Session) return;
-        const { batch, studentId, studentName, consent, questions, answers } = activeT0Session;
-        const firstUnanswered = answers.findIndex(a => a === null);
-        if (firstUnanswered !== -1) {
-          activeT0Session.currentIdx = firstUnanswered;
+        const { batch, studentId, studentName, consent, questions, answers, confidences } = activeT0Session;
+        const firstIncomplete = answers.findIndex((a, i) => a === null || confidences[i] === null);
+        if (firstIncomplete !== -1) {
+          clearTimeout(t0AdvanceTimer);
+          activeT0Session.currentIdx = firstIncomplete;
           renderSingleT0Question();
-          showToast(`第 ${firstUnanswered + 1} 題尚未作答，已為您跳轉至該題。`);
+          const msg = answers[firstIncomplete] === null
+            ? `第 ${firstIncomplete + 1} 題尚未選擇答案，已為您跳轉至該題。`
+            : `第 ${firstIncomplete + 1} 題尚未點選把握度，請點選「我很確定」或「我用猜的」。`;
+          showToast(msg);
           return;
         }
 
         let t0Score = 0;
+        let sureCorrect = 0;
+        const sureWrongTags = [];
+        let guessCorrect = 0;
+        let guessWrong = 0;
         const questionIds = [];
+        const t0DomainResults = {};
+
         questions.forEach((q, idx) => {
-          if (answers[idx] === q.answerIndex) t0Score += 1;
+          const isCorrect = answers[idx] === q.answerIndex;
+          const isSure = confidences[idx] === 'sure';
+          if (isCorrect) t0Score += 1;
+          t0DomainResults[q.category] = isCorrect ? 1 : 0;
           questionIds.push(q.id);
+
+          if (isSure && isCorrect) sureCorrect += 1;
+          else if (isSure && !isCorrect) sureWrongTags.push(`${q.id}-${q.category}`);
+          else if (!isSure && isCorrect) guessCorrect += 1;
+          else guessWrong += 1;
         });
+
+        const sureWrongStr = `確定但答錯(迷思):${sureWrongTags.length}題${sureWrongTags.length ? '[' + sureWrongTags.join(', ') + ']' : ''}`;
+        const confidenceSummary = `確定答對:${sureCorrect}題 | ${sureWrongStr} | 猜對:${guessCorrect}題 | 猜錯:${guessWrong}題`;
+
         const record = {
-          batch, studentId, studentName, consent, questionIds, t0Answers: answers,
-          t0Score, t0Percentage: Math.round((t0Score / 5) * 100),
+          batch, studentId, studentName, consent, questionIds,
+          t0Answers: answers,
+          t0Confidences: confidences,
+          t0DomainResults,
+          confidenceSummary,
+          t0Score,
+          t0Percentage: Math.round((t0Score / 5) * 100),
           t0Completed: true, t2Completed: false, unlockedStep: 2
         };
         saveStudentRecord(record);
@@ -1593,7 +1807,9 @@
         btn.disabled = true; btn.textContent = '傳送成績並解鎖中...';
         await postToGAS({
           stage: 'T0前測', batch, studentId, studentName, consent,
-          questionIds: questionIds.join(','), score: t0Score, details: JSON.stringify(answers)
+          questionIds: questionIds.join(','), score: t0Score,
+          details: JSON.stringify(answers),
+          confidenceSummary
         });
         btn.disabled = false; btn.textContent = '✅ 最終繳交 T0 前測並進入第 2 站';
 
@@ -1809,12 +2025,23 @@
           if (qIds.length !== 5 || qIds.some(id => !findQuestionById(id))) return null;
 
           const t0ScoreNum = Number(src.t0Score ?? src.score ?? 0);
+          let parsedT0Answers = Array.isArray(src.t0Answers) ? src.t0Answers : undefined;
+          if (!parsedT0Answers && typeof src.details === 'string') {
+            try {
+              const d = JSON.parse(src.details);
+              if (Array.isArray(d)) parsedT0Answers = d;
+            } catch (e) {}
+          }
           return {
             batch: src.batch || '',
             studentId: String(src.studentId || studentId).trim(),
             studentName: src.studentName || String(studentId).trim(),
             consent: src.consent || '',
             questionIds: qIds,
+            t0Answers: parsedT0Answers,
+            t0Confidences: Array.isArray(src.t0Confidences) ? src.t0Confidences : undefined,
+            t0DomainResults: src.t0DomainResults || undefined,
+            confidenceSummary: src.confidenceSummary || '',
             t0Score: Number.isFinite(t0ScoreNum) ? t0ScoreNum : 0,
             t0Percentage: Math.round(((Number.isFinite(t0ScoreNum) ? t0ScoreNum : 0) / 5) * 100),
             t0Completed: true,
@@ -1922,6 +2149,242 @@
         renderSingleT2Step();
       });
 
+      function formatDateYMD(isoOrDate) {
+        const d = isoOrDate ? new Date(isoOrDate) : new Date();
+        if (Number.isNaN(d.getTime())) {
+          const now = new Date();
+          return `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}`;
+        }
+        return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function buildFiveAsRadarSvg(t0DomainValues, t2DomainValues) {
+        const axes = [
+          { key: 'Ask', label: 'Ask (提問)' },
+          { key: 'Acquire', label: 'Acquire (檢索)' },
+          { key: 'Appraise', label: 'Appraise (評讀)' },
+          { key: 'Apply', label: 'Apply (轉譯)' },
+          { key: 'Assess', label: 'Assess (評估)' }
+        ];
+        const cx = 210;
+        const cy = 178;
+        const maxR = 110;
+        const labelR = 142;
+
+        function pt(idx, ratio) {
+          const angle = -Math.PI / 2 + (idx * 2 * Math.PI) / 5;
+          return [cx + maxR * ratio * Math.cos(angle), cy + maxR * ratio * Math.sin(angle)];
+        }
+        function polyPoints(ratios) {
+          return ratios.map((r, idx) => pt(idx, r).map(n => n.toFixed(1)).join(',')).join(' ');
+        }
+
+        const rings = [0.35, 0.675, 1.0].map(r =>
+          `<polygon points="${polyPoints([r, r, r, r, r])}" fill="none" stroke="rgba(74, 124, 140, 0.22)" stroke-width="${r === 1 ? '1.6' : '1'}" />`
+        ).join('');
+
+        const spokes = axes.map((_, idx) => {
+          const [x, y] = pt(idx, 1.0);
+          return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(74, 124, 140, 0.22)" stroke-width="1" />`;
+        }).join('');
+
+        const labels = axes.map((ax, idx) => {
+          const angle = -Math.PI / 2 + (idx * 2 * Math.PI) / 5;
+          const x = cx + labelR * Math.cos(angle);
+          const y = cy + labelR * Math.sin(angle);
+          let anchor = 'middle';
+          if (Math.cos(angle) > 0.25) anchor = 'start';
+          else if (Math.cos(angle) < -0.25) anchor = 'end';
+          const dy = Math.sin(angle) > 0.4 ? '14' : (Math.sin(angle) < -0.4 ? '-4' : '5');
+          return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" dy="${dy}" text-anchor="${anchor}" font-size="13" font-weight="700" fill="#1e293b">${escapeHtml(ax.label)}</text>`;
+        }).join('');
+
+        let t0Svg = '';
+        if (t0DomainValues) {
+          const t0Ratios = axes.map(ax => t0DomainValues[ax.key] ?? 0.35);
+          const t0Dots = t0Ratios.map((r, idx) => {
+            const [x, y] = pt(idx, r);
+            return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="#64748b" />`;
+          }).join('');
+          t0Svg = `<polygon points="${polyPoints(t0Ratios)}" fill="rgba(100, 116, 139, 0.14)" stroke="#64748b" stroke-width="2.4" stroke-dasharray="6 4" />${t0Dots}`;
+        }
+
+        const t2Ratios = axes.map(ax => t2DomainValues[ax.key] ?? 0.35);
+        const t2Dots = t2Ratios.map((r, idx) => {
+          const [x, y] = pt(idx, r);
+          return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.8" fill="#4a7c8c" stroke="#ffffff" stroke-width="1.5" />`;
+        }).join('');
+        const t2Svg = `<polygon points="${polyPoints(t2Ratios)}" fill="rgba(107, 163, 181, 0.36)" stroke="#4a7c8c" stroke-width="3" />${t2Dots}`;
+
+        return `
+          <svg viewBox="0 0 420 350" style="width:100%; max-width:390px; height:auto;" role="img" aria-label="5As 實證能力前後測對照雷達圖">
+            ${rings}
+            ${spokes}
+            <text x="${cx + 4}" y="${cy - maxR * 0.35 + 4}" font-size="10" fill="#64748b">35%</text>
+            <text x="${cx + 4}" y="${cy - maxR + 12}" font-size="10" fill="#4a7c8c">100%</text>
+            ${t0Svg}
+            ${t2Svg}
+            ${labels}
+          </svg>
+        `;
+      }
+
+      function downloadCertificatePng(record, progressText, completionDate) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1200;
+        canvas.height = 675;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          showToast('此瀏覽器不支援 Canvas 圖片輸出。');
+          return;
+        }
+
+        const fontFamily = '"Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif';
+
+        // Background watercolor washes
+        const bgGrad = ctx.createLinearGradient(0, 0, 1200, 675);
+        bgGrad.addColorStop(0, '#f4fafb');
+        bgGrad.addColorStop(0.55, '#e7f2f5');
+        bgGrad.addColorStop(1, '#f3f9fa');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 1200, 675);
+
+        const wash1 = ctx.createRadialGradient(160, 110, 20, 160, 110, 340);
+        wash1.addColorStop(0, 'rgba(107, 163, 181, 0.32)');
+        wash1.addColorStop(1, 'rgba(107, 163, 181, 0)');
+        ctx.fillStyle = wash1;
+        ctx.fillRect(0, 0, 1200, 675);
+
+        const wash2 = ctx.createRadialGradient(1040, 560, 30, 1040, 560, 380);
+        wash2.addColorStop(0, 'rgba(74, 124, 140, 0.28)');
+        wash2.addColorStop(1, 'rgba(74, 124, 140, 0)');
+        ctx.fillStyle = wash2;
+        ctx.fillRect(0, 0, 1200, 675);
+
+        // Outer & inner certificate frames
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+        ctx.fillRect(36, 36, 1128, 603);
+
+        ctx.strokeStyle = '#4a7c8c';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(36, 36, 1128, 603);
+
+        ctx.save();
+        ctx.setLineDash([10, 6]);
+        ctx.strokeStyle = 'rgba(74, 124, 140, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(52, 52, 1096, 571);
+        ctx.restore();
+
+        // Top badge
+        const badgeText = 'CHI MEI MEDICAL CENTER · PSYCHIATRIC OT';
+        ctx.font = `700 17px ${fontFamily}`;
+        const badgeWidth = Math.ceil(ctx.measureText(badgeText).width) + 44;
+        ctx.fillStyle = '#4a7c8c';
+        ctx.beginPath();
+        ctx.roundRect(82, 78, badgeWidth, 36, 18);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(badgeText, 104, 102);
+
+        // Title & subtitle
+        ctx.fillStyle = '#1e293b';
+        ctx.font = `700 36px ${fontFamily}`;
+        ctx.fillText('奇美醫院精神醫學部職能治療實習教學認證', 82, 164);
+
+        ctx.fillStyle = '#365f6d';
+        ctx.font = `700 22px ${fontFamily}`;
+        ctx.fillText('實證醫學 (EBP) 5As 臨床推理與 AI 協作完訓徽章', 82, 206);
+
+        // Divider
+        ctx.strokeStyle = 'rgba(74, 124, 140, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(82, 232);
+        ctx.lineTo(950, 232);
+        ctx.stroke();
+
+        // Seal on top right
+        const sx = 1045;
+        const sy = 148;
+        const sealGrad = ctx.createLinearGradient(sx - 64, sy - 64, sx + 64, sy + 64);
+        sealGrad.addColorStop(0, '#4a7c8c');
+        sealGrad.addColorStop(1, '#6ba3b5');
+        ctx.fillStyle = sealGrad;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 66, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 58, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.font = `700 15px ${fontFamily}`;
+        ctx.fillText('奇美精神科 OT', sx, sy - 14);
+        ctx.font = `700 19px ${fontFamily}`;
+        ctx.fillText('EBP 5As', sx, sy + 10);
+        ctx.font = `700 14px ${fontFamily}`;
+        ctx.fillText('認證完訓', sx, sy + 34);
+        ctx.textAlign = 'left';
+
+        // Certificate fields grid
+        const fields = [
+          { label: '實習梯次', val: record.batch || '-' },
+          { label: '實習生姓名', val: record.studentName || '-' },
+          { label: '學號', val: record.studentId || '-' },
+          { label: 'T0 → T2 成績進步幅度', val: progressText },
+          { label: '完成日期', val: completionDate }
+        ];
+
+        const boxCoords = [
+          { x: 82, y: 266, w: 320, h: 96 },
+          { x: 422, y: 266, w: 320, h: 96 },
+          { x: 762, y: 266, w: 356, h: 96 },
+          { x: 82, y: 382, w: 505, h: 96 },
+          { x: 613, y: 382, w: 505, h: 96 }
+        ];
+
+        fields.forEach((f, idx) => {
+          const b = boxCoords[idx];
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+          ctx.strokeStyle = 'rgba(74, 124, 140, 0.3)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(b.x, b.y, b.w, b.h, 12);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#475569';
+          ctx.font = `600 17px ${fontFamily}`;
+          ctx.fillText(f.label, b.x + 20, b.y + 34);
+
+          ctx.fillStyle = '#1e293b';
+          ctx.font = `700 25px ${fontFamily}`;
+          ctx.fillText(String(f.val), b.x + 20, b.y + 72);
+        });
+
+        // Signature & footer
+        ctx.fillStyle = '#365f6d';
+        ctx.font = `700 22px ${fontFamily}`;
+        ctx.fillText('指導簽章：奇美精神醫學部 職能治療師 李宜峰', 82, 558);
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = `500 16px ${fontFamily}`;
+        ctx.fillText('本圖卡為實習生完成 5As 實證導航、雙軌評讀 AI 督導與前後測驗證之數位學習歷程認證。', 82, 594);
+
+        const safeId = String(record.studentId || 'student').replace(/[\\/:*?"<>|]/g, '_');
+        const safeName = String(record.studentName || '').replace(/[\\/:*?"<>|]/g, '_');
+        const link = document.createElement('a');
+        link.download = `奇美精神科OT_EBP完訓認證_${safeId}_${safeName}.png`;
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('📥 完訓認證圖卡 (PNG) 已開始下載！');
+      }
+
       function renderT2Results(record, gasSentNow) {
         document.getElementById('t2-lookup-panel').classList.add('hidden');
         document.getElementById('t2-quiz-area').classList.add('hidden');
@@ -1930,31 +2393,120 @@
         const isBackup = Boolean(record.isBackupReconstructed);
         const delta = record.t2Score - record.t0Score;
         const deltaStr = delta > 0 ? `+${delta}` : `${delta}`;
+        const progressSummary = isBackup
+          ? `T2 結案 ${record.t2Score} / 5 題（跨設備備份還原）`
+          : `${record.t0Score} / 5 → ${record.t2Score} / 5（${deltaStr} 題）`;
+        const completionDate = record.t2CompletionDate || formatDateYMD(record.t2Timestamp);
+
         const lk = record.likert || {};
         document.getElementById('t2-upload-status').innerHTML = gasSentNow
           ? '🎉 恭喜結案！您的 T2 後測成績與問卷回饋已成功寫入後端教學研究資料庫。'
           : '✅ 已載入您的 T2 結案評估與完整詳解。';
 
+        // 計算 5As 各領域 T0 與 T2 正確表現 (1.0 = 100%, 0.35 = 35%)
+        const t2DomainValues = {};
+        const t0DomainValues = (!isBackup) ? {} : null;
+        const detailList = record.t2DetailReview || [];
+
+        detailList.forEach((item, idx) => {
+          const q = findQuestionById(item.questionId);
+          if (!q) return;
+          t2DomainValues[q.category] = item.isCorrect ? 1.0 : 0.35;
+
+          if (t0DomainValues) {
+            let t0Correct = null;
+            if (Array.isArray(record.t0Answers) && record.t0Answers[idx] !== undefined) {
+              t0Correct = record.t0Answers[idx] === q.answerIndex;
+            } else if (record.t0DomainResults && record.t0DomainResults[q.category] !== undefined) {
+              t0Correct = record.t0DomainResults[q.category] === 1;
+            }
+            if (t0Correct !== null) {
+              t0DomainValues[q.category] = t0Correct ? 1.0 : 0.35;
+            }
+          }
+        });
+        const hasAnyT0Domain = t0DomainValues && Object.keys(t0DomainValues).length > 0;
+        const radarSvg = buildFiveAsRadarSvg(hasAnyT0Domain ? t0DomainValues : null, t2DomainValues);
+
         document.getElementById('t2-comparison-card').innerHTML = `
-          <div class="callout callout-info" style="background:#ffffff;">
-            <h3 style="margin:0 0 8px; color:var(--morandi-primary-dark);">📈 前後測成效對照（${escapeHtml(record.batch)}｜${escapeHtml(record.studentName)}）</h3>
-            <div class="compare-grid">
-              <div class="stat-box"><div>T0 起點前測</div><div class="stat-value">${isBackup ? '<span style="font-size:1.1rem;">備份碼還原</span>' : `${record.t0Score} / 5 題`}</div></div>
-              <div class="stat-box"><div>T2 結案後測</div><div class="stat-value">${record.t2Score} / 5 題</div></div>
-              <div class="stat-box"><div>學習進步幅度</div><div class="stat-value" style="color:${isBackup ? 'var(--morandi-primary-dark)' : (delta >= 0 ? '#047857' : '#b91c1c')};">${isBackup ? '<span style="font-size:1.1rem;">依雲端比對</span>' : `${deltaStr} 題`}</div></div>
+          <div class="results-dashboard-grid">
+            <div class="callout callout-info" style="background:#ffffff; margin:0; display:flex; flex-direction:column; justify-content:space-between;">
+              <div>
+                <h3 style="margin:0 0 8px; color:var(--morandi-primary-dark);">📈 前後測成效對照（${escapeHtml(record.batch)}｜${escapeHtml(record.studentName)}）</h3>
+                <div class="compare-grid">
+                  <div class="stat-box"><div>T0 起點前測</div><div class="stat-value">${isBackup ? '<span style="font-size:1.1rem;">備份碼還原</span>' : `${record.t0Score} / 5 題`}</div></div>
+                  <div class="stat-box"><div>T2 結案後測</div><div class="stat-value">${record.t2Score} / 5 題</div></div>
+                  <div class="stat-box"><div>學習進步幅度</div><div class="stat-value" style="color:${isBackup ? 'var(--morandi-primary-dark)' : (delta >= 0 ? '#047857' : '#b91c1c')};">${isBackup ? '<span style="font-size:1.1rem;">依雲端比對</span>' : `${deltaStr} 題`}</div></div>
+                </div>
+              </div>
+              <div style="font-size:0.95rem; color:var(--text-secondary); margin-top:8px;">
+                <strong>問卷回饋（1–5分）：</strong>第1題 ${lk.confidence||'-'} ｜ 第2題 ${lk.readingEfficiency||'-'} ｜ 第3題 ${lk.aiValue||'-'} ｜ 第4題 ${lk.usability||'-'} ｜ 第5題 ${lk.satisfaction||'-'}
+              </div>
             </div>
-            <div style="font-size:0.95rem; color:var(--text-secondary);">
-              <strong>問卷回饋（1–5分）：</strong>第1題 ${lk.confidence||'-'} ｜ 第2題 ${lk.readingEfficiency||'-'} ｜ 第3題 ${lk.aiValue||'-'} ｜ 第4題 ${lk.usability||'-'} ｜ 第5題 ${lk.satisfaction||'-'}
+
+            <div class="radar-card">
+              <h3 style="margin:0 0 4px; color:var(--morandi-primary-dark); font-size:1.12rem;">🕸️ 5As 實證能力前後測對照雷達圖</h3>
+              ${radarSvg}
+              <div class="radar-legend">
+                ${hasAnyT0Domain ? '<span class="legend-item"><span class="legend-line-t0"></span> T0 起點前測</span>' : ''}
+                <span class="legend-item"><span class="legend-line-t2"></span> T2 結案後測</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cert-showcase" id="cert-preview-card">
+            <div class="cert-inner-frame">
+              <div class="cert-header-row">
+                <div>
+                  <div style="font-size:0.88rem; font-weight:700; color:var(--morandi-primary-dark); letter-spacing:0.04em; margin-bottom:4px;">CHI MEI MEDICAL CENTER · PSYCHIATRIC OCCUPATIONAL THERAPY</div>
+                  <h3 style="margin:0 0 4px; font-size:1.38rem; color:var(--text-main);">奇美醫院精神醫學部職能治療實習教學認證</h3>
+                  <div style="font-size:1.05rem; font-weight:700; color:var(--morandi-primary-dark);">實證醫學 (EBP) 5As 臨床推理與 AI 協作完訓徽章</div>
+                </div>
+                <div class="cert-seal">
+                  <span>奇美 OT</span>
+                  <span style="font-size:0.86rem; margin:2px 0;">EBP 5As</span>
+                  <span>認證完訓</span>
+                </div>
+              </div>
+
+              <div class="cert-meta-grid">
+                <div class="cert-meta-item"><div class="cert-meta-label">實習梯次</div><div class="cert-meta-val">${escapeHtml(record.batch)}</div></div>
+                <div class="cert-meta-item"><div class="cert-meta-label">實習生姓名</div><div class="cert-meta-val">${escapeHtml(record.studentName)}</div></div>
+                <div class="cert-meta-item"><div class="cert-meta-label">學號</div><div class="cert-meta-val">${escapeHtml(record.studentId)}</div></div>
+                <div class="cert-meta-item"><div class="cert-meta-label">T0 → T2 成績進步幅度</div><div class="cert-meta-val" style="color:var(--morandi-primary-dark);">${escapeHtml(progressSummary)}</div></div>
+                <div class="cert-meta-item"><div class="cert-meta-label">完成日期</div><div class="cert-meta-val">${escapeHtml(completionDate)}</div></div>
+              </div>
+
+              <div class="cert-footer-row">
+                <div style="font-weight:700; color:var(--morandi-primary-dark); font-size:1.02rem;">✍️ 指導簽章：奇美精神醫學部 職能治療師 李宜峰</div>
+                <button class="btn btn-primary" type="button" id="btn-download-cert">📥 下載完訓認證圖卡 (PNG) 納入實習歷程檔案</button>
+              </div>
             </div>
           </div>
         `;
 
+        document.getElementById('btn-download-cert').addEventListener('click', () => {
+          downloadCertificatePng(record, progressSummary, completionDate);
+        });
+
         const expContainer = document.getElementById('t2-explanations-container');
         expContainer.innerHTML = '';
-        (record.t2DetailReview || []).forEach((item, idx) => {
+        detailList.forEach((item, idx) => {
           const q = findQuestionById(item.questionId);
           if (!q) return;
-          const defaultOpen = !item.isCorrect;
+
+          // 比對 T0 是否為高信心迷思（sure 且答錯）
+          const t0Conf = Array.isArray(record.t0Confidences) ? record.t0Confidences[idx] : null;
+          let t0Wrong = false;
+          if (Array.isArray(record.t0Answers) && record.t0Answers[idx] !== undefined) {
+            t0Wrong = record.t0Answers[idx] !== q.answerIndex;
+          } else if (record.t0DomainResults && record.t0DomainResults[q.category] !== undefined) {
+            t0Wrong = record.t0DomainResults[q.category] === 0;
+          }
+          const isT0Misconception = (t0Conf === 'sure' && t0Wrong) ||
+            (typeof record.confidenceSummary === 'string' && record.confidenceSummary.includes(`[${q.id}-`));
+
+          const defaultOpen = !item.isCorrect || isT0Misconception;
           const div = document.createElement('div');
           div.className = `review-card ${item.isCorrect ? 'is-correct' : 'is-wrong'}${defaultOpen ? ' open' : ''}`;
           div.innerHTML = `
@@ -1962,10 +2514,12 @@
               <span>
                 <span class="badge badge-cat">第 ${idx + 1} 題｜${escapeHtml(q.category)} (${escapeHtml(q.id)})</span>
                 <span class="badge" style="background:${item.isCorrect ? '#d1fae5' : '#fee2e2'}; color:${item.isCorrect ? '#065f46' : '#991b1b'};">${item.isCorrect ? '✔ 答對' : '✘ 需訂正'}</span>
+                ${isT0Misconception ? '<span class="badge badge-misconception">⚠️ T0 高信心迷思校正</span>' : ''}
               </span>
               <span class="review-acc-hint">${defaultOpen ? '點擊收合詳解 ▴' : '點擊展開詳解 ▾'}</span>
             </button>
             <div class="review-acc-body">
+              ${isT0Misconception ? '<div class="callout callout-warning" style="margin:0 0 10px; padding:10px 14px;"><strong>⚠️ 迷思校正提醒：</strong>您在 T0 前測時對此題選擇「🎯 我很確定」但結果誤判，代表原本可能存在高信心盲點，請務必精讀下方詳解完成校正！</div>' : ''}
               <p class="quiz-q-text" style="margin-top:0;">${escapeHtml(q.question)}</p>
               <p style="margin:4px 0;"><strong>您的選擇：</strong>${escapeHtml(q.options[item.chosenOrigIndex] || '')}</p>
               <p style="margin:4px 0; color:#065f46;"><strong>正確答案：</strong>${escapeHtml(q.options[q.answerIndex] || '')}</p>
@@ -2020,8 +2574,9 @@
         const avgSelfEfficacy = ((likert.confidence + likert.readingEfficiency + likert.aiValue) / 3).toFixed(2);
         const susFeedback = `易用性:${likert.usability}分 / 整體滿意度:${likert.satisfaction}分`;
 
+        const completionDate = formatDateYMD();
         const updatedRecord = {
-          ...record, t2Score, t2DetailReview, likert, t2Completed: true, unlockedStep: 4
+          ...record, t2Score, t2DetailReview, likert, t2CompletionDate: completionDate, t2Completed: true, unlockedStep: 4
         };
         saveStudentRecord(updatedRecord);
 
