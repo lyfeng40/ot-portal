@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>奇美醫院精神醫學部職能治療－實證醫學 (EBP) 實習生自助導航與學習評估系統 v2.2（2026.12 更新）</title>
+  <title>奇美醫院精神醫學部職能治療－實證醫學 (EBP) 實習生自助導航與學習評估系統 v2.4（2026.12 更新）</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -470,6 +470,51 @@
       opacity: 0; transform: translateY(16px); pointer-events: none; transition: all 0.25s ease;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* QR Code Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 9990;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .modal-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(74, 124, 140, 0.35);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.28);
+      max-width: 420px; width: 100%;
+      padding: 26px 24px; text-align: center;
+      animation: fadeIn 0.2s ease;
+    }
+    .qr-frame {
+      display: inline-flex; padding: 14px; background: #ffffff;
+      border: 1.5px solid rgba(74, 124, 140, 0.26);
+      border-radius: var(--radius-md); margin: 14px 0;
+      box-shadow: 0 4px 14px rgba(74, 124, 140, 0.12);
+    }
+    .backup-code-chip {
+      display: inline-block; padding: 4px 12px; border-radius: 6px;
+      background: #ffffff; border: 1.5px solid var(--morandi-primary);
+      font-family: Consolas, Monaco, monospace; font-weight: 700;
+      font-size: 1.05rem; color: var(--morandi-primary-dark); letter-spacing: 0.04em;
+    }
+    .report-spec-wrap {
+      margin: 18px 0;
+      padding: 18px;
+      background: rgba(238, 246, 248, 0.72);
+      border: 1.5px solid rgba(74, 124, 140, 0.28);
+      border-radius: var(--radius-md);
+    }
+    .report-spec-wrap h3 {
+      margin: 0 0 12px; font-size: 1.16rem; color: var(--morandi-primary-dark);
+    }
+    .report-spec-list {
+      margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px;
+    }
     .hidden { display: none !important; }
     .footer { text-align: center; padding: 20px 16px 36px; color: var(--text-secondary); font-size: 0.94rem; line-height: 1.7; }
 
@@ -487,9 +532,10 @@
       <div class="header-top-row">
         <div class="badge-group">
           <div class="hospital-badge">🏥 奇美醫院精神醫學部職能治療實習教學系統（永康總院／樹林院區）</div>
-          <div class="author-badge">✍️ 製作者：職能治療師 李宜峰 ｜ 版本：v2.2（2026.12 更新）</div>
+          <div class="author-badge">✍️ 製作者：職能治療師 李宜峰 ｜ 版本：v2.4（2026.12 更新）</div>
         </div>
         <div class="header-actions">
+          <button class="btn-ghost-light" type="button" id="btn-open-qr">📱 手機掃碼開啟（QR Code）</button>
           <a class="btn-ghost-light" href="../index.html">🏠 返回 OT 入口網首頁</a>
           <button class="btn-ghost-light" type="button" id="btn-switch-student">🔄 切換下一位實習生（重設畫面）</button>
         </div>
@@ -997,7 +1043,32 @@
           <div class="mini-card">
             <h4>步驟三｜進度二回填提交</h4>
             <p style="margin-bottom:10px;">取得 AI 回填專用摘要後，回到 Google Form 點<strong>「修改回覆內容」</strong>，改選<strong>【進度二】</strong>並輸入通關密碼完成最終提交。</p>
+            <p style="margin-bottom:12px; font-size:0.92rem; color: var(--morandi-primary-dark); background:#eef6f8; padding:8px 10px; border-radius:6px; border:1px solid rgba(74,124,140,0.22);">💡 送出進度一後請將『修改回覆內容』網址加入書籤；若不慎關閉視窗，請至 Email 信箱搜尋 Google Forms 回執信點擊『編輯作答內容』，或登入原 Google 帳號重開表單連結即可找回。</p>
             <a class="btn btn-sm btn-secondary" href="https://docs.google.com/forms/d/e/1FAIpQLSeQWSrLDDXmgo1I53-QyC6EDs3uTKiiKlJ9SVYFw1vpi2biTA/viewform" target="_blank" rel="noopener noreferrer">🔗 前往表單修改回覆</a>
+          </div>
+        </div>
+
+        <div class="report-spec-wrap">
+          <h3>📅 實體口頭報告與書面報告時程與格式規格</h3>
+          <div class="grid-2x2" style="margin:0;">
+            <div class="mini-card" style="background:#ffffff;">
+              <h4>⏳ 實體報告時間軸（嚴格倒數檢核）</h4>
+              <ol class="report-spec-list">
+                <li><strong>報告前 2 週（至少）</strong>：主動向臨床治療師告知並確認最終選定之期刊篇數。</li>
+                <li><strong>報告前 1 週（至少）</strong>：攜帶初步閱讀筆記與治療師進行個別提問與討論。</li>
+                <li><strong>報告前 3 天（至少）</strong>：繳交口頭報告用 <strong>PPT 簡報檔案</strong>給督導預覽。</li>
+                <li><strong>報告結束後 3 天內</strong>：依據現場回饋修正並繳交最終<strong>書面報告</strong>。</li>
+              </ol>
+            </div>
+            <div class="mini-card" style="background:#ffffff;">
+              <h4>📄 書面報告格式與頁數鐵則</h4>
+              <ol class="report-spec-list">
+                <li><strong>頁數上限</strong>：全份書面報告<strong>至多 30 頁</strong>（精簡扼要，嚴禁冗長貼文）。</li>
+                <li><strong>封面必備</strong>：須清楚標示<strong>報告題目</strong>與<strong>完整文獻出處（APA 格式）</strong>。</li>
+                <li><strong>核心必寫三要素</strong>：內文至少須涵蓋<strong>① 選擇原因</strong>、<strong>② 期刊閱讀心得</strong>、<strong>③ 臨床應用（在地化轉譯）</strong>。</li>
+                <li><strong>排版與架構建議</strong>：期刊其餘內容<strong>盡量以圖表整理呈現</strong>；內文架構可依循原論文脈絡：<strong>前言 → 研究目的 → 研究設計 → 結果 → 結論</strong>。</li>
+              </ol>
+            </div>
           </div>
         </div>
 
@@ -1030,10 +1101,14 @@
         </div>
 
         <div id="t2-lookup-panel">
-          <div class="form-grid" style="max-width: 460px;">
+          <div class="form-grid" style="max-width: 560px; grid-template-columns: 1fr;">
             <div class="field-group">
               <label class="field-label" for="t2-student-id">學號（須與 T0 前測相同）</label>
               <input class="input-control" id="t2-student-id" type="text" placeholder="請輸入學號" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="t2-backup-code">專屬題組備份碼（選填，僅雲端連線異常或跨設備備援時填寫）</label>
+              <input class="input-control" id="t2-backup-code" type="text" placeholder="例如：A01-B02-C03-D04-E05" style="font-family: Consolas, Monaco, monospace;" />
             </div>
           </div>
           <button class="btn btn-primary" type="button" id="btn-load-t2">載入我的 T2 後測試題與結案問卷</button>
@@ -1081,8 +1156,20 @@
 
   <footer class="footer">
     <div>奇美醫院精神醫學部職能治療實習教學系統（永康總院／樹林院區）｜實證醫學 (EBP) 自助導航與評估模組</div>
-    <div style="font-weight: 600; color: var(--morandi-primary-dark); margin-top: 4px;">製作者：職能治療師 李宜峰 ｜ 系統版本：v2.2（2026.12 更新）</div>
+    <div style="font-weight: 600; color: var(--morandi-primary-dark); margin-top: 4px;">製作者：職能治療師 李宜峰 ｜ 系統版本：v2.4（2026.12 更新）</div>
   </footer>
+
+  <!-- 手機掃碼開啟 QR Code Modal -->
+  <div class="modal-overlay hidden" id="qr-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="modal-card">
+      <h3 id="qr-modal-title" style="margin:0 0 6px; color: var(--morandi-primary-dark); font-size:1.22rem;">📱 手機掃碼開啟系統</h3>
+      <div class="qr-frame">
+        <img id="qr-modal-img" src="" width="220" height="220" alt="實證醫學自助導航系統 QR Code" style="display:block;" />
+      </div>
+      <p style="margin:0 0 18px; color: var(--text-secondary); font-size:0.96rem;">若醫院公用電腦不方便登入個人 Google 帳號，請用手機掃描此條碼，即可在手機上順暢開啟 NotebookLM 與 AI 臨床督導！</p>
+      <button class="btn btn-primary" type="button" id="btn-close-qr">關閉視窗</button>
+    </div>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1399,14 +1486,24 @@
         document.getElementById('t0-result-area').classList.remove('hidden');
 
         const pct = Math.round((record.t0Score / 5) * 100);
+        const backupCode = Array.isArray(record.questionIds) ? record.questionIds.join('-') : '';
         document.getElementById('s1-collapsed-text').textContent =
           `✔ 第 1 站已完成｜${record.batch} ${record.studentName}（${record.studentId}）T0 前測成績：${record.t0Score} / 5 題`;
 
         document.getElementById('t0-score-box').innerHTML = `
           <div style="font-size:1.12rem; font-weight:700;">🎯 ${escapeHtml(record.batch)}｜${escapeHtml(record.studentName)}（${escapeHtml(record.studentId)}）T0 前測完成</div>
           <div style="font-size:1.5rem; font-weight:700; margin:4px 0;">前測成績：${record.t0Score} / 5 題（${pct} 分）</div>
+          <div style="margin:10px 0 8px; display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <span><strong>專屬題組備份碼（跨設備還原用）：</strong></span>
+            <code class="backup-code-chip">${escapeHtml(backupCode)}</code>
+            <button class="btn btn-sm btn-secondary" type="button" id="btn-copy-backup-code">📋 複製題組代碼</button>
+          </div>
           <div style="font-size:0.95rem;">${gasSentNow ? '✅ 已自動傳送至後端教學紀錄系統並解鎖第 2 站。' : '✅ 已載入本機前測紀錄。'}</div>
         `;
+        const copyCodeBtn = document.getElementById('btn-copy-backup-code');
+        if (copyCodeBtn) {
+          copyCodeBtn.addEventListener('click', () => copyText(backupCode, '✅ 專屬題組備份碼已複製！'));
+        }
         document.getElementById('t2-student-id').value = record.studentId;
         applyStepProgress(record.unlockedStep || 2, Boolean(record.t2Completed));
       }
@@ -1690,17 +1787,125 @@
         }
       });
 
-      document.getElementById('btn-load-t2').addEventListener('click', () => {
+      function normalizeQuestionIds(rawIds) {
+        if (Array.isArray(rawIds)) return rawIds.map(s => String(s).trim().toUpperCase()).filter(Boolean);
+        if (typeof rawIds === 'string') {
+          return rawIds.split(/[-,\s]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
+        }
+        return [];
+      }
+
+      async function fetchCloudRecord(studentId) {
+        try {
+          const res = await fetch(`${GAS_URL}?studentId=${encodeURIComponent(studentId)}`, {
+            method: 'GET'
+          });
+          if (!res.ok) return null;
+          const data = await res.json();
+          if (!data || data.status !== 'found') return null;
+
+          const src = data.record || data;
+          const qIds = normalizeQuestionIds(src.questionIds);
+          if (qIds.length !== 5 || qIds.some(id => !findQuestionById(id))) return null;
+
+          const t0ScoreNum = Number(src.t0Score ?? src.score ?? 0);
+          return {
+            batch: src.batch || '',
+            studentId: String(src.studentId || studentId).trim(),
+            studentName: src.studentName || String(studentId).trim(),
+            consent: src.consent || '',
+            questionIds: qIds,
+            t0Score: Number.isFinite(t0ScoreNum) ? t0ScoreNum : 0,
+            t0Percentage: Math.round(((Number.isFinite(t0ScoreNum) ? t0ScoreNum : 0) / 5) * 100),
+            t0Completed: true,
+            t2Completed: Boolean(src.t2Completed),
+            t2Score: src.t2Score !== undefined ? Number(src.t2Score) : undefined,
+            t2DetailReview: Array.isArray(src.t2DetailReview) ? src.t2DetailReview : undefined,
+            likert: src.likert || undefined,
+            unlockedStep: 4
+          };
+        } catch (err) {
+          return null;
+        }
+      }
+
+      document.getElementById('btn-load-t2').addEventListener('click', async () => {
         const studentId = document.getElementById('t2-student-id').value.trim();
+        const backupRaw = document.getElementById('t2-backup-code').value.trim();
         const msgEl = document.getElementById('t2-lookup-msg');
+        const loadBtn = document.getElementById('btn-load-t2');
         msgEl.classList.add('hidden');
-        const record = loadStudentRecord(studentId);
-        if (!record || !record.t0Completed) {
-          msgEl.textContent = '找不到此學號的 T0 前測紀錄，請確認學號是否與第 1 站一致。';
+
+        if (!studentId) {
+          msgEl.textContent = '請先輸入學號。';
           msgEl.classList.remove('hidden');
           return;
         }
-        if (record.t2Completed) { renderT2Results(record, false); return; }
+
+        let record = loadStudentRecord(studentId);
+
+        // 方法 A：若本機查無紀錄，自動向 GAS 發送 doGet 查詢
+        if (!record || !record.t0Completed) {
+          loadBtn.disabled = true;
+          loadBtn.textContent = '🔎 查詢雲端紀錄中...';
+          const cloudRecord = await fetchCloudRecord(studentId);
+          loadBtn.disabled = false;
+          loadBtn.textContent = '載入我的 T2 後測試題與結案問卷';
+
+          if (cloudRecord) {
+            record = cloudRecord;
+            saveStudentRecord(record);
+            if (record.t2Completed) {
+              showToast('☁️ 雲端紀錄顯示此學號已完成 T2 結案驗證！');
+              if (Array.isArray(record.t2DetailReview)) {
+                renderT2Results(record, false);
+              } else {
+                msgEl.textContent = '☁️ 雲端紀錄顯示此學號已完成 T2 結案驗證（無需重複施測）。';
+                msgEl.classList.remove('hidden');
+              }
+              return;
+            }
+            showToast('☁️ 已從雲端同步您的專屬 T0 題組！');
+          }
+        }
+
+        // 方法 B：若雲端未果但有填入專屬題組備份碼，驗證題號後重建題組
+        if (!record || !record.t0Completed) {
+          if (backupRaw) {
+            const parsedIds = normalizeQuestionIds(backupRaw);
+            const allValid = parsedIds.length === 5 && new Set(parsedIds).size === 5 && parsedIds.every(id => Boolean(findQuestionById(id)));
+            if (!allValid) {
+              msgEl.textContent = '專屬題組備份碼格式有誤或題號不存在，請確認為 5 個題號以「-」連接（如 A01-B02-C03-D04-E05）。';
+              msgEl.classList.remove('hidden');
+              return;
+            }
+            record = {
+              batch: (currentRecord && currentRecord.batch) || '跨設備備援',
+              studentId,
+              studentName: (currentRecord && currentRecord.studentName) || studentId,
+              consent: (currentRecord && currentRecord.consent) || '',
+              questionIds: parsedIds,
+              t0Score: 0,
+              t0Percentage: 0,
+              t0Completed: true,
+              t2Completed: false,
+              unlockedStep: 4,
+              isBackupReconstructed: true
+            };
+            saveStudentRecord(record);
+            showToast('🔑 已透過專屬題組備份碼還原您的 5 題測驗！');
+          } else {
+            msgEl.textContent = '本機與雲端皆找不到此學號的 T0 前測紀錄；請確認學號是否與第 1 站一致，或於上方填入「專屬題組備份碼（如 A01-B02-C03-D04-E05）」進行還原。';
+            msgEl.classList.remove('hidden');
+            return;
+          }
+        }
+
+        if (record.t2Completed) {
+          showToast('此學號已完成 T2 結案驗證，已為您載入結果。');
+          renderT2Results(record, false);
+          return;
+        }
 
         const shuffledItems = record.questionIds.map(id => {
           const q = findQuestionById(id);
@@ -1722,6 +1927,7 @@
         document.getElementById('t2-quiz-area').classList.add('hidden');
         document.getElementById('t2-result-area').classList.remove('hidden');
 
+        const isBackup = Boolean(record.isBackupReconstructed);
         const delta = record.t2Score - record.t0Score;
         const deltaStr = delta > 0 ? `+${delta}` : `${delta}`;
         const lk = record.likert || {};
@@ -1733,9 +1939,9 @@
           <div class="callout callout-info" style="background:#ffffff;">
             <h3 style="margin:0 0 8px; color:var(--morandi-primary-dark);">📈 前後測成效對照（${escapeHtml(record.batch)}｜${escapeHtml(record.studentName)}）</h3>
             <div class="compare-grid">
-              <div class="stat-box"><div>T0 起點前測</div><div class="stat-value">${record.t0Score} / 5 題</div></div>
+              <div class="stat-box"><div>T0 起點前測</div><div class="stat-value">${isBackup ? '<span style="font-size:1.1rem;">備份碼還原</span>' : `${record.t0Score} / 5 題`}</div></div>
               <div class="stat-box"><div>T2 結案後測</div><div class="stat-value">${record.t2Score} / 5 題</div></div>
-              <div class="stat-box"><div>學習進步幅度</div><div class="stat-value" style="color:${delta >= 0 ? '#047857' : '#b91c1c'};">${deltaStr} 題</div></div>
+              <div class="stat-box"><div>學習進步幅度</div><div class="stat-value" style="color:${isBackup ? 'var(--morandi-primary-dark)' : (delta >= 0 ? '#047857' : '#b91c1c')};">${isBackup ? '<span style="font-size:1.1rem;">依雲端比對</span>' : `${deltaStr} 題`}</div></div>
             </div>
             <div style="font-size:0.95rem; color:var(--text-secondary);">
               <strong>問卷回饋（1–5分）：</strong>第1題 ${lk.confidence||'-'} ｜ 第2題 ${lk.readingEfficiency||'-'} ｜ 第3題 ${lk.aiValue||'-'} ｜ 第4題 ${lk.usability||'-'} ｜ 第5題 ${lk.satisfaction||'-'}
@@ -1838,6 +2044,18 @@
         renderT2Results(updatedRecord, true);
         showToast('🎉 結案能力驗證完成！');
       });
+
+      // QR Code Modal
+      const qrOverlay = document.getElementById('qr-modal-overlay');
+      const qrImg = document.getElementById('qr-modal-img');
+      function closeQrModal() { qrOverlay.classList.add('hidden'); }
+      document.getElementById('btn-open-qr').addEventListener('click', () => {
+        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(window.location.href)}`;
+        qrOverlay.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-qr').addEventListener('click', closeQrModal);
+      qrOverlay.addEventListener('click', (e) => { if (e.target === qrOverlay) closeQrModal(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !qrOverlay.classList.contains('hidden')) closeQrModal(); });
 
       // Init
       updatePubmedQuery();
