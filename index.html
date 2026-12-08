@@ -1425,14 +1425,15 @@
         let adminMetrics = { attendance: "88.5%", sessions: 18, oms15: "正常達標" };
         let memberStatus = []; // 去識別化代號成員動態
 
-        // OMS-HC-15 統計配置：以試算表 AT 欄 =SUM(AE2:AS2) 15 題總分統計 (全體 373 人，滿分 75 分，平均 35.6，中位數 36)
-        const OMS_OVERALL_STATS = { avg: "35.6", median: "36", total: 75, respondents: 373 };
+        // OMS-HC-15 統計配置：以試算表 AT 欄 =SUM(AE2:AS2) 15 題總分統計 (全體 379 人，滿分 75 分，平均 35.6，中位數 36)
+        let OMS_OVERALL_STATS = { avg: "35.6", median: "36", total: 75, respondents: 379 };
 
         window.omsMonthlyData = {
-            "2026-11": { count: 4, avg: OMS_OVERALL_STATS.avg, median: OMS_OVERALL_STATS.median, total: OMS_OVERALL_STATS.total, respondents: 373 },
-            "2026-10": { count: 4, avg: OMS_OVERALL_STATS.avg, median: OMS_OVERALL_STATS.median, total: OMS_OVERALL_STATS.total, respondents: 373 },
-            "2026-09": { count: 14, avg: OMS_OVERALL_STATS.avg, median: OMS_OVERALL_STATS.median, total: OMS_OVERALL_STATS.total, respondents: 373 },
-            "2026-08": { count: 6, avg: OMS_OVERALL_STATS.avg, median: OMS_OVERALL_STATS.median, total: OMS_OVERALL_STATS.total, respondents: 373 }
+            "2026-12": { count: 5, avg: OMS_OVERALL_STATS.avg, median: OMS_OVERALL_STATS.median, total: OMS_OVERALL_STATS.total, respondents: 379 },
+            "2026-11": { count: 5, avg: OMS_OVERALL_STATS.avg, median: OMS_OVERALL_STATS.median, total: OMS_OVERALL_STATS.total, respondents: 379 },
+            "2026-10": { count: 4, avg: OMS_OVERALL_STATS.avg, median: OMS_OVERALL_STATS.median, total: OMS_OVERALL_STATS.total, respondents: 379 },
+            "2026-09": { count: 14, avg: OMS_OVERALL_STATS.avg, median: OMS_OVERALL_STATS.median, total: OMS_OVERALL_STATS.total, respondents: 379 },
+            "2026-08": { count: 6, avg: OMS_OVERALL_STATS.avg, median: OMS_OVERALL_STATS.median, total: OMS_OVERALL_STATS.total, respondents: 379 }
         };
 
         const OMS_SHEET_ID = "11cXHt7Z2srIADKqHxjeV7Yp6mlaLhDdmfwTOcF7wJ6Y";
@@ -1471,29 +1472,50 @@
             });
         }
 
+        function parseOmsRowDate(cell) {
+            if (!cell) return null;
+            const rawV = cell.v;
+            const rawF = cell.f;
+            if (typeof rawV === 'string' && rawV.startsWith('Date(')) {
+                const match = rawV.match(/\d+/g);
+                if (match && match.length >= 3) {
+                    return new Date(Number(match[0]), Number(match[1]), Number(match[2]));
+                }
+            }
+            if (typeof rawF === 'string') {
+                const m = rawF.trim().match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+                if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+            }
+            if (rawV instanceof Date) return rawV;
+            return null;
+        }
+
+        function syncOmsYearOptions(yearsList) {
+            const yearSel = document.getElementById("oms-year-select");
+            if (!yearSel) return;
+            const currentYear = String(new Date().getFullYear());
+            const prevSelected = yearSel.value || currentYear;
+            const mergedYears = Array.from(new Set([...yearsList.map(String), currentYear, prevSelected]))
+                .filter(y => /^\d{4}$/.test(y))
+                .sort((a, b) => Number(b) - Number(a));
+
+            yearSel.innerHTML = mergedYears
+                .map(y => `<option value="${y}"${y === prevSelected ? ' selected' : ''}>${y}年</option>`)
+                .join('');
+            yearSel.value = prevSelected;
+        }
+
         function processOmsRows(rows, manual = false) {
             // 解析所有時間戳記與年月份，並累計全體所有人的分數 (對齊 AT 欄 SUM(AE2:AS2))
             const monthlyBuckets = {};
             const allScores = [];
+            const yearsSet = new Set();
 
-            rows.forEach((r, idx) => {
-                if (!r.c || !r.c[0]) return;
-                
-                // 正確解析日期時間 (支援 gviz Date(y,m,d) 及中文格式 2026/11/24 上午)
-                let d = null;
-                const rawV = r.c[0].v;
-                const rawF = r.c[0].f;
+            rows.forEach((r) => {
+                if (!r.c || !r.c[0] || (!r.c[0].v && !r.c[0].f)) return;
 
-                if (typeof rawV === 'string' && rawV.startsWith('Date(')) {
-                    const match = rawV.match(/\d+/g);
-                    if (match) d = new Date(match[0], match[1], match[2]);
-                } else if (typeof rawF === 'string') {
-                    const datePart = rawF.split(' ')[0];
-                    d = new Date(datePart);
-                } else if (rawV instanceof Date) {
-                    d = rawV;
-                }
-                
+                const d = parseOmsRowDate(r.c[0]);
+
                 // 讀取 AT 欄 (index 45) 或加總 AE~AS 欄 (index 30~44)
                 let scoreSum = 0;
                 if (r.c[45] && typeof r.c[45].v === 'number' && r.c[45].v > 0) {
@@ -1510,7 +1532,9 @@
                 allScores.push(recordScore);
 
                 if (d && !isNaN(d.getTime())) {
-                    const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                    const y = String(d.getFullYear());
+                    const ym = `${y}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                    yearsSet.add(y);
                     if (!monthlyBuckets[ym]) monthlyBuckets[ym] = 0;
                     monthlyBuckets[ym]++;
                 }
@@ -1518,12 +1542,15 @@
 
             // 計算全體填答者的平均數與中位數 (所有人平均，非單一月份)
             allScores.sort((a, b) => a - b);
-            const totalCount = allScores.length || 373;
+            const totalCount = allScores.length || OMS_OVERALL_STATS.respondents;
             const overallAvg = (allScores.reduce((a, b) => a + b, 0) / totalCount).toFixed(1);
             const mid = Math.floor(totalCount / 2);
             const overallMedian = (totalCount % 2 !== 0 ? allScores[mid] : ((allScores[mid - 1] + allScores[mid]) / 2)).toFixed(0);
 
-            // 更新月別資料：當月完成人數獨立統計，平均數與中位數皆為全體平均
+            OMS_OVERALL_STATS = { avg: overallAvg, median: overallMedian, total: 75, respondents: totalCount };
+
+            // 以最新試算表資料重建各月別數據
+            window.omsMonthlyData = {};
             Object.keys(monthlyBuckets).forEach(ym => {
                 window.omsMonthlyData[ym] = {
                     count: monthlyBuckets[ym],
@@ -1538,7 +1565,7 @@
             const curYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
             if (!window.omsMonthlyData[curYm]) {
                 window.omsMonthlyData[curYm] = {
-                    count: monthlyBuckets[curYm] || 0,
+                    count: 0,
                     avg: overallAvg,
                     median: overallMedian,
                     total: 75,
@@ -1546,23 +1573,43 @@
                 };
             }
 
-            const sel = document.getElementById("oms-period-select");
-            const selectedKey = sel ? sel.value : curYm;
+            syncOmsYearOptions(Array.from(yearsSet));
+
+            const yearSel = document.getElementById("oms-year-select");
+            const monthSel = document.getElementById("oms-month-select");
+            const selectedKey = (yearSel && monthSel) ? `${yearSel.value}-${monthSel.value}` : curYm;
             changeOmsPeriod(selectedKey);
 
             if (manual) {
-                const currentMonthCount = monthlyBuckets[curYm] || 0;
-                showToast(`已即時同步試算表最新問卷！全體累計 ${totalCount} 人，當月 ${currentMonthCount} 人`);
+                const selectedCount = (window.omsMonthlyData[selectedKey] && window.omsMonthlyData[selectedKey].count) || 0;
+                const [selY, selM] = selectedKey.split('-');
+                showToast(`已即時同步試算表最新問卷！全體累計 ${totalCount} 人，${selY}年${Number(selM)}月 ${selectedCount} 人`);
             }
         }
 
-        // 每 30 秒自動向試算表檢查一次最新提交資料
+        // 每 30 秒自動向試算表檢查一次最新提交資料 (僅於已登入 Admin 後啟動)
         setInterval(() => {
-            fetchOmsSheetLive(false);
+            if (CURRENT_USER_ROLE === 'admin' && document.getElementById("oms-count")) {
+                fetchOmsSheetLive(false);
+            }
         }, 30000);
 
+        window.onOmsYearMonthChange = function() {
+            const yearSel = document.getElementById("oms-year-select");
+            const monthSel = document.getElementById("oms-month-select");
+            if (yearSel && monthSel) {
+                changeOmsPeriod(`${yearSel.value}-${monthSel.value}`);
+            }
+        };
+
         window.changeOmsPeriod = function(key) {
-            const data = window.omsMonthlyData[key] || window.omsMonthlyData["2026-11"];
+            const data = window.omsMonthlyData[key] || {
+                count: 0,
+                avg: OMS_OVERALL_STATS.avg,
+                median: OMS_OVERALL_STATS.median,
+                total: OMS_OVERALL_STATS.total,
+                respondents: OMS_OVERALL_STATS.respondents
+            };
             const countEl = document.getElementById("oms-count");
             const avgEl = document.getElementById("oms-avg");
             const medianEl = document.getElementById("oms-median");
@@ -1573,7 +1620,7 @@
             if (avgEl) avgEl.innerText = data.avg;
             if (medianEl) medianEl.innerText = data.median;
             if (totalEl) totalEl.innerText = data.total || 75;
-            if (detailEl) detailEl.innerText = `總人數：${data.respondents || 370} 人`;
+            if (detailEl) detailEl.innerText = `總人數：${data.respondents || OMS_OVERALL_STATS.respondents} 人`;
         };
 
         const roomOptions = ["空缺", "成癮", "學生", "急性", "ICF", "身心障礙鑑定", "桌遊", "志工", "其他"];
@@ -1937,8 +1984,22 @@
                 omsCard.className = "metric-card";
                 omsCard.style.gridColumn = "span 1";
 
-                const defaultPeriodKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
-                const initialOms = (window.omsMonthlyData && window.omsMonthlyData[defaultPeriodKey]) ? window.omsMonthlyData[defaultPeriodKey] : { count: 4, avg: "35.6", median: "36", total: 75, respondents: 373 };
+                const defaultYear = String(today.getFullYear());
+                const defaultMonth = String(today.getMonth() + 1).padStart(2, '0');
+                const defaultPeriodKey = `${defaultYear}-${defaultMonth}`;
+                const initialOms = (window.omsMonthlyData && window.omsMonthlyData[defaultPeriodKey])
+                    ? window.omsMonthlyData[defaultPeriodKey]
+                    : { count: 0, avg: OMS_OVERALL_STATS.avg, median: OMS_OVERALL_STATS.median, total: OMS_OVERALL_STATS.total, respondents: OMS_OVERALL_STATS.respondents };
+
+                const initYears = Array.from(new Set([defaultYear, "2026", "2025", "2024", "2023", "2022", "2021"]))
+                    .sort((a, b) => Number(b) - Number(a));
+                const yearOptionsHtml = initYears
+                    .map(y => `<option value="${y}"${y === defaultYear ? ' selected' : ''}>${y}年</option>`)
+                    .join('');
+                const monthOptionsHtml = Array.from({ length: 12 }, (_, idx) => {
+                    const mVal = String(idx + 1).padStart(2, '0');
+                    return `<option value="${mVal}"${mVal === defaultMonth ? ' selected' : ''}>${idx + 1}月</option>`;
+                }).join('');
 
                 omsCard.innerHTML = `
                     <div>
@@ -1952,14 +2013,16 @@
                             </div>
                         </div>
 
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin:10px 0 6px;">
-                            <label style="font-size:0.78rem; font-weight:bold; color:var(--forest-green);">切換月份：</label>
-                            <select id="oms-period-select" onchange="changeOmsPeriod(this.value)" style="padding:3px 8px; border-radius:4px; border:1px solid #ccc; font-size:0.75rem; background:#FFF;">
-                                <option value="2026-11" selected>2026年11月</option>
-                                <option value="2026-10">2026年10月</option>
-                                <option value="2026-09">2026年09月</option>
-                                <option value="2026-08">2026年08月</option>
-                            </select>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin:10px 0 6px; gap:8px;">
+                            <label style="font-size:0.78rem; font-weight:bold; color:var(--forest-green); white-space:nowrap;">切換年月：</label>
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                <select id="oms-year-select" onchange="onOmsYearMonthChange()" style="padding:3px 6px; border-radius:4px; border:1px solid #ccc; font-size:0.75rem; background:#FFF;">
+                                    ${yearOptionsHtml}
+                                </select>
+                                <select id="oms-month-select" onchange="onOmsYearMonthChange()" style="padding:3px 6px; border-radius:4px; border:1px solid #ccc; font-size:0.75rem; background:#FFF;">
+                                    ${monthOptionsHtml}
+                                </select>
+                            </div>
                         </div>
 
                         <div class="oms-stats-grid">
@@ -1981,7 +2044,7 @@
                             </div>
                         </div>
                         <div style="font-size:0.78rem; color:#666; margin:6px 0 8px;" id="oms-sheet-detail">
-                            總人數：${initialOms.respondents || 370} 人
+                            總人數：${initialOms.respondents || OMS_OVERALL_STATS.respondents} 人
                         </div>
                     </div>
                     <div class="oms-footer-actions">
