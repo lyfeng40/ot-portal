@@ -903,6 +903,56 @@
         .card[data-type="meeting"] .card-header { background-color: var(--forest-green); }
         .card[data-type="calendar"] .card-header { background-color: var(--twilight-blue); }
         .card[data-type="room"] .card-header { background-color: var(--brick-red); }
+
+        /* 精神科＆高齡實證知識庫 單一入口卡片 */
+        .kb-portal-card {
+            display: block;
+            text-decoration: none;
+            background: #FDFBF7;
+            border: 2px solid var(--forest-green);
+            border-left: 6px solid #4A9B9B;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-retro);
+            padding: 16px 20px;
+            margin-bottom: 18px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            color: inherit;
+        }
+        .kb-portal-card:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0 var(--forest-green);
+        }
+        .kb-portal-card-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+        .kb-portal-title {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 1.12rem;
+            font-weight: 700;
+            color: var(--forest-green);
+        }
+        .kb-micro-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: #E7F4F4;
+            color: #2F6F6F;
+            border: 1px solid rgba(74, 155, 155, 0.4);
+        }
+        .kb-portal-subtitle {
+            margin: 0;
+            font-size: 0.92rem;
+            color: #556662;
+        }
         .card[data-type="custom"] .card-header { background-color: #8D6E63; }
 
         .card-content {
@@ -1166,6 +1216,15 @@
                 <button class="tools-tab-btn" id="tab-btn-assess" onclick="switchToolsTab('assess')">🩺 評估工具教學指引 (褚氏/MOHOST/ROAS/MOSES)</button>
                 <button class="tools-tab-btn" id="tab-btn-ebp" onclick="window.open('./ebp/index.html', '_blank', 'noopener,noreferrer')">🎓 實證醫學 (EBP) 自助導航與前後測系統</button>
             </div>
+
+            <!-- 單一入口卡片：精神科＆高齡實證知識庫（輕量連動） -->
+            <a href="https://lyfeng40.github.io/psych-ot-database/" target="_blank" rel="noopener noreferrer" class="kb-portal-card" id="psych-ot-kb-card">
+                <div class="kb-portal-card-top">
+                    <span class="kb-portal-title">📚 精神科＆高齡實證知識庫</span>
+                    <span class="kb-micro-badge" id="kb-update-badge">更新：同步中…</span>
+                </div>
+                <p class="kb-portal-subtitle">DSM-5 臨床評讀・長照 3.0 政策・家屬衛教庫</p>
+            </a>
 
             <!-- 子分頁 1：企劃書紅綠燈檢核 -->
             <div id="tool-tab-checklist" class="tools-tab-content active">
@@ -2523,6 +2582,50 @@
             toast.classList.add("show");
             setTimeout(() => { toast.classList.remove("show"); }, 3200);
         }
+
+        /* 自動讀取 OT_Knowledge_Base 最後一筆資料日期，更新微動態徽章 */
+        (async function loadKnowledgeBaseBadge() {
+            const badge = document.getElementById('kb-update-badge');
+            if (!badge) return;
+
+            const KB_GAS_URL = 'https://script.google.com/macros/s/AKfycbxsbmELiXB8hG_xKzZvJEscRpJb5pR1cxAEYGY2KMfkKGZJT8sm6BAqO_xIWrNjSQmz5A/exec';
+            const CACHE_KEY = 'ot_kb_latest_date_v1';
+
+            const formatMmDd = (rawDate) => {
+                if (!rawDate) return '';
+                const str = String(rawDate).trim();
+                const m = str.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+                if (m) return `${m[2].padStart(2, '0')}/${m[3].padStart(2, '0')}`;
+                const m2 = str.match(/(\d{1,2})[-/](\d{1,2})/);
+                if (m2) return `${m2[1].padStart(2, '0')}/${m2[2].padStart(2, '0')}`;
+                return str;
+            };
+
+            const cached = localStorage.getItem(CACHE_KEY);
+            if (cached) badge.textContent = `更新：${cached}`;
+
+            try {
+                const res = await fetch(KB_GAS_URL, { method: 'GET', cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                const list = [
+                    ...(Array.isArray(data?.evidence) ? data.evidence : []),
+                    ...(Array.isArray(data?.policies) ? data.policies : []),
+                    ...(Array.isArray(data) ? data : []),
+                ];
+                const dates = list.map(r => r['日期'] || r.date || '').filter(Boolean);
+                if (dates.length > 0) {
+                    dates.sort();
+                    const latest = formatMmDd(dates[dates.length - 1]);
+                    if (latest) {
+                        badge.textContent = `更新：${latest}`;
+                        localStorage.setItem(CACHE_KEY, latest);
+                    }
+                }
+            } catch (e) {
+                if (!cached) badge.textContent = '更新：每週五';
+            }
+        })();
     </script>
 </body>
 </html>
