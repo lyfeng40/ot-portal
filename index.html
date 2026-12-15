@@ -49,134 +49,494 @@
         }
 
         /* ========================================================
-           1. 暗色玻璃擬態登入全隱藏安全鎖 (Dark Glassmorphism Login)
+           1. 瑞士網格編輯雜誌雙欄登入閘道 (Swiss Editorial Dual-Pane Login)
            ======================================================== */
         #login-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
+            inset: 0;
             width: 100vw;
             height: 100vh;
-            background: radial-gradient(circle at 50% 35%, #1e293b 0%, #0f172a 65%, #050b14 100%);
+            background-color: #F5F3EC;
+            color: #2C3E35;
             display: flex;
             flex-direction: column;
-            justify-content: center;
-            align-items: center;
             z-index: 99999;
-            padding: 20px;
-            transition: opacity 0.4s ease, visibility 0.4s ease;
+            overflow-y: auto;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
         }
 
-        .login-glass-card {
-            background: rgba(30, 41, 59, 0.72);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            border-radius: 20px;
-            padding: 40px 32px 30px;
-            width: 100%;
-            max-width: 400px;
-            text-align: center;
-            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.2);
-            color: #f8fafc;
-            position: relative;
+        .swiss-header {
+            height: 56px;
+            min-height: 56px;
+            border-bottom: 1px solid #DCD8CE;
+            background-color: #F5F3EC;
+            padding: 0 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
         }
 
-        .login-badge {
+        .swiss-brand-lockup {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .swiss-ot-badge {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid #2C3E35;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            color: #cbd5e1;
-            margin-bottom: 16px;
-            letter-spacing: 1px;
+            justify-content: center;
+            font-family: 'JetBrains Mono', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: #2C3E35;
+            flex-shrink: 0;
         }
 
-        .login-icon {
-            font-size: 2.6rem;
-            margin-bottom: 10px;
-            display: inline-block;
-            filter: drop-shadow(0 4px 12px rgba(192, 85, 70, 0.4));
+        .swiss-header-titles {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.25;
         }
 
-        .login-title {
+        .swiss-header-title-main {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #2C3E35;
+            letter-spacing: 0.02em;
+        }
+
+        .swiss-header-title-sub {
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: #6B7871;
+        }
+
+        .swiss-header-meta {
+            font-family: 'JetBrains Mono', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 0.68rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #6B7871;
+            white-space: nowrap;
+        }
+
+        .swiss-main {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 58% 42%;
+            min-height: 0;
+        }
+
+        .swiss-brand-pane {
+            background-color: #F5F3EC;
+            padding: 52px 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .swiss-eyebrow {
+            font-family: 'JetBrains Mono', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 0.72rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #6B7871;
+            margin-bottom: 24px;
+        }
+
+        .swiss-headline {
+            font-family: 'Noto Serif TC', serif;
+            font-size: clamp(1.85rem, 2.85vw, 2.65rem);
+            font-weight: 900;
+            line-height: 1.32;
+            color: #2C3E35;
+            margin: 0 0 22px 0;
+            max-width: 18em;
+            letter-spacing: -0.01em;
+        }
+
+        .swiss-subcopy {
+            font-size: 0.98rem;
+            line-height: 1.8;
+            color: #6B7871;
+            margin: 0;
+            max-width: 36em;
+        }
+
+        .swiss-role-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 40px;
+            padding-top: 24px;
+            border-top: 1px solid #DCD8CE;
+        }
+
+        .swiss-role-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 7px 14px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border-radius: 4px;
+            letter-spacing: 0.03em;
+            border: 1px solid transparent;
+        }
+
+        .swiss-role-sage {
+            background-color: #E6EDE9;
+            color: #2E5A44;
+            border-color: #CCDAD2;
+        }
+
+        .swiss-role-blue {
+            background-color: #E5EEF0;
+            color: #3B6673;
+            border-color: #C9DBE0;
+        }
+
+        .swiss-role-neutral {
+            background-color: #FAF9F6;
+            color: #2C3E35;
+            border-color: #DCD8CE;
+        }
+
+        .swiss-auth-pane {
+            background-color: #FAF9F6;
+            border-left: 1px solid #DCD8CE;
+            padding: 36px 52px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow-y: auto;
+        }
+
+        .swiss-auth-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .swiss-auth-kicker {
+            font-family: 'JetBrains Mono', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #6B7871;
+        }
+
+        .swiss-mode-indicator {
+            font-family: 'JetBrains Mono', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #2C3E35;
+            background-color: #F5F3EC;
+            border: 1px solid #DCD8CE;
+            padding: 4px 10px;
+            border-radius: 3px;
+        }
+
+        .swiss-auth-container {
+            width: 100%;
+            max-width: 420px;
+            margin: auto 0;
+        }
+
+        .swiss-view-panel {
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .swiss-view-panel.is-hidden {
+            display: none;
+        }
+
+        .swiss-form-title {
             font-family: 'Noto Serif TC', serif;
             font-size: 1.55rem;
             font-weight: 700;
-            color: #ffffff;
-            margin: 0 0 8px 0;
-            letter-spacing: 2px;
+            color: #2C3E35;
+            margin: 0 0 6px 0;
         }
 
-        .login-subtitle {
-            font-size: 0.85rem;
-            color: #94a3b8;
-            margin-bottom: 25px;
+        .swiss-form-desc {
+            font-size: 0.84rem;
+            color: #6B7871;
+            margin: 0 0 24px 0;
+            line-height: 1.55;
+        }
+
+        .swiss-field {
+            margin-bottom: 16px;
+        }
+
+        .swiss-field label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #2C3E35;
+            margin-bottom: 6px;
+            letter-spacing: 0.02em;
+        }
+
+        .swiss-input {
+            width: 100%;
+            padding: 11px 13px;
+            font-size: 0.94rem;
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #FFFFFF;
+            border: 1px solid #DCD8CE;
+            border-radius: 4px;
+            color: #2C3E35;
+            outline: none;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .swiss-input::placeholder {
+            color: #9AA39E;
+            font-size: 0.86rem;
+        }
+
+        .swiss-input:focus {
+            border-color: #2C3E35;
+            background-color: #FFFFFF;
+        }
+
+        .swiss-aux-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 4px 0 18px 0;
+            font-size: 0.8rem;
+        }
+
+        .swiss-checkbox-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            color: #2C3E35;
+            font-size: 0.82rem;
+            user-select: none;
+        }
+
+        .swiss-checkbox-label input[type="checkbox"] {
+            accent-color: #2C3E35;
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+        }
+
+        .swiss-text-btn {
+            background: none;
+            border: none;
+            padding: 0;
+            font-size: 0.8rem;
+            color: #6B7871;
+            cursor: pointer;
+            font-family: inherit;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .swiss-text-btn:hover {
+            color: #2C3E35;
+        }
+
+        .swiss-primary-btn {
+            width: 100%;
+            background-color: #2C3E35;
+            color: #FAF9F6;
+            border: 1px solid #2C3E35;
+            border-radius: 4px;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            font-family: inherit;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            transition: background-color 0.2s ease, opacity 0.2s ease;
+        }
+
+        .swiss-primary-btn:hover:not(:disabled) {
+            background-color: #1E2B24;
+            border-color: #1E2B24;
+        }
+
+        .swiss-primary-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .swiss-info-callout {
+            background-color: #E5EEF0;
+            color: #3B6673;
+            border: 1px solid #C9DBE0;
+            border-radius: 4px;
+            padding: 10px 12px;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .swiss-domain-pill {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .swiss-domain-pill.neutral {
+            background-color: #F5F3EC;
+            color: #6B7871;
+            border: 1px solid #DCD8CE;
+        }
+
+        .swiss-domain-pill.chimei {
+            background-color: #E6EDE9;
+            color: #2E5A44;
+            border: 1px solid #CCDAD2;
+        }
+
+        .swiss-domain-pill.external {
+            background-color: #E5EEF0;
+            color: #3B6673;
+            border: 1px solid #C9DBE0;
+        }
+
+        .swiss-forgot-box {
+            display: none;
+            background-color: #F5F3EC;
+            border: 1px solid #DCD8CE;
+            border-radius: 4px;
+            padding: 10px 12px;
+            font-size: 0.8rem;
+            color: #2C3E35;
+            line-height: 1.55;
+            margin-bottom: 14px;
+        }
+
+        .swiss-error-msg {
+            display: none;
+            margin-top: 12px;
+            padding: 9px 12px;
+            border-radius: 4px;
+            font-size: 0.82rem;
+            line-height: 1.45;
+            background-color: #FDF2F2;
+            color: #9B2C2C;
+            border: 1px solid #EBC8C8;
+        }
+
+        .swiss-success-msg {
+            display: none;
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 4px;
+            font-size: 0.82rem;
+            line-height: 1.5;
+            background-color: #E6EDE9;
+            color: #2E5A44;
+            border: 1px solid #CCDAD2;
+        }
+
+        .swiss-divider-footer {
+            margin-top: 22px;
+            padding-top: 16px;
+            border-top: 1px dashed #DCD8CE;
+        }
+
+        .swiss-switch-link {
+            background: none;
+            border: none;
+            padding: 0;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #2C3E35;
+            cursor: pointer;
+            font-family: inherit;
+            text-align: left;
             line-height: 1.5;
         }
 
-        .login-input-wrapper {
-            position: relative;
-            margin-bottom: 18px;
+        .swiss-switch-link:hover {
+            color: #1E2B24;
+            text-decoration: underline;
+            text-underline-offset: 3px;
         }
 
-        .login-input {
-            width: 100%;
-            padding: 14px 16px;
-            font-size: 1.35rem;
-            text-align: center;
-            background: rgba(15, 23, 42, 0.75);
-            border: 1.5px solid rgba(255, 255, 255, 0.18);
-            border-radius: 12px;
-            color: #ffffff;
-            letter-spacing: 8px;
-            outline: none;
-            transition: all 0.25s;
-        }
-
-        .login-input:focus {
-            border-color: #60a5fa;
-            box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.25);
-            background: rgba(15, 23, 42, 0.95);
-        }
-
-        .login-btn {
-            background: linear-gradient(135deg, var(--brick-red) 0%, #a83f32 100%);
-            color: #ffffff;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 14px;
-            font-size: 1.05rem;
-            font-weight: 700;
-            border-radius: 12px;
-            cursor: pointer;
-            width: 100%;
-            transition: all 0.2s;
-            box-shadow: 0 4px 14px rgba(192, 85, 70, 0.4);
-            letter-spacing: 2px;
-        }
-
-        .login-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 18px rgba(192, 85, 70, 0.6);
-        }
-
-        .login-btn:active {
-            transform: translateY(0);
-        }
-
-        .error-msg {
-            color: #f87171;
-            margin-top: 14px;
-            font-size: 0.85rem;
-            background: rgba(239, 68, 68, 0.12);
-            padding: 8px 12px;
-            border-radius: 8px;
-            border: 1px solid rgba(239, 68, 68, 0.25);
+        .swiss-remember-note {
             display: none;
+            margin-top: 8px;
+            font-size: 0.74rem;
+            color: #2E5A44;
+        }
+
+        .swiss-footer {
+            height: 44px;
+            min-height: 44px;
+            border-top: 1px solid #DCD8CE;
+            background-color: #F5F3EC;
+            padding: 0 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 0.75rem;
+            color: #6B7871;
+        }
+
+        @media (max-width: 900px) {
+            .swiss-header {
+                height: auto;
+                min-height: 56px;
+                padding: 10px 18px;
+                flex-wrap: wrap;
+            }
+            .swiss-header-meta {
+                font-size: 0.62rem;
+            }
+            .swiss-main {
+                flex: none;
+                grid-template-columns: 1fr;
+            }
+            .swiss-brand-pane {
+                padding: 28px 22px;
+            }
+            .swiss-role-strip {
+                margin-top: 22px;
+                padding-top: 16px;
+            }
+            .swiss-auth-pane {
+                border-left: none;
+                border-top: 1px solid #DCD8CE;
+                padding: 26px 22px 32px;
+                overflow-y: visible;
+            }
+            .swiss-auth-container {
+                max-width: 100%;
+                margin: 0;
+            }
+            .swiss-footer {
+                height: auto;
+                min-height: 44px;
+                padding: 12px 18px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+            }
         }
 
         /* OMS-15 當月數據展示框 */
@@ -1115,23 +1475,168 @@
 <body>
 
     <!-- ========================================================
-         1. 未登入全隱藏安全鎖 (Dark Glassmorphism Login Overlay)
-         網頁打開時僅顯示此框，絕不預先發送任何 API 請求
+         1. 未登入全隱藏安全鎖 (瑞士網格雙欄編輯風格登入閘道)
+         網頁打開時僅顯示此畫面，絕不預先發送任何 API 請求
          ======================================================== -->
     <div id="login-overlay">
-        <div class="login-glass-card" id="loginCard">
-            <div class="login-badge">🔒 醫療資訊安全受控閘道</div>
-            <div class="login-icon">🩺</div>
-            <h2 class="login-title">精神醫學部職能治療</h2>
-            <div class="login-subtitle">請輸入個人通行密碼進入專屬工作站</div>
-
-            <div class="login-input-wrapper">
-                <input type="password" id="site-password" class="login-input" placeholder="••••" maxlength="8" autofocus autocomplete="off">
+        <!-- 頂部導覽列 (Header, 56px) -->
+        <header class="swiss-header">
+            <div class="swiss-brand-lockup">
+                <div class="swiss-ot-badge" aria-hidden="true">OT</div>
+                <div class="swiss-header-titles">
+                    <span class="swiss-header-title-main">精神醫學部職能治療科</span>
+                    <span class="swiss-header-title-sub">臨床與教學工作站</span>
+                </div>
             </div>
+            <div class="swiss-header-meta">CHIMEI MEDICAL CENTER • OT PORTAL</div>
+        </header>
 
-            <button class="login-btn" id="loginSubmitBtn" onclick="checkPassword()">登入系統</button>
-            <div id="login-error" class="error-msg">密碼錯誤，請確認後重新輸入</div>
-        </div>
+        <!-- 主體雙欄區 (Left 58% / Right 42%) -->
+        <main class="swiss-main">
+            <!-- 左側：品牌識別區 -->
+            <section class="swiss-brand-pane">
+                <div>
+                    <div class="swiss-eyebrow">PSYCHIATRIC OCCUPATIONAL THERAPY • WORKSPACE</div>
+                    <h1 class="swiss-headline">把臨床與教學，放回一個清楚的位置。</h1>
+                    <p class="swiss-subcopy">整合日間與急性病房動態、實證督導資料庫與行政自動化工具；登入後系統將依您的身分自動載入專屬權限。</p>
+                </div>
+
+                <div class="swiss-role-strip">
+                    <span class="swiss-role-tag swiss-role-sage">臨床治療師</span>
+                    <span class="swiss-role-tag swiss-role-blue">實習職能治療師</span>
+                    <span class="swiss-role-tag swiss-role-neutral">跨科協作人員</span>
+                </div>
+            </section>
+
+            <!-- 右側：互動驗證區 -->
+            <section class="swiss-auth-pane">
+                <div class="swiss-auth-topbar">
+                    <span class="swiss-auth-kicker">IDENTITY VERIFICATION</span>
+                    <span class="swiss-mode-indicator" id="auth-mode-indicator">01 / LOGIN</span>
+                </div>
+
+                <div class="swiss-auth-container" id="loginCard">
+                    <!-- 視圖 A：快速登入 (預設顯示) -->
+                    <div id="auth-view-login" class="swiss-view-panel">
+                        <h2 class="swiss-form-title">快速登入</h2>
+                        <p class="swiss-form-desc">請使用人事號、註冊信箱或科內通行密碼進行身分驗證。</p>
+
+                        <div class="swiss-field">
+                            <label for="login-identifier">人事號 或 註冊信箱</label>
+                            <input type="text" id="login-identifier" class="swiss-input" placeholder="例如：A12345 或 name@gmail.com" autocomplete="username">
+                        </div>
+
+                        <div class="swiss-field">
+                            <label for="site-password">PIN 碼 / 密碼</label>
+                            <input type="password" id="site-password" class="swiss-input" placeholder="請輸入 PIN 碼或通行密碼" maxlength="32" autocomplete="current-password">
+                        </div>
+
+                        <div class="swiss-aux-row">
+                            <label class="swiss-checkbox-label">
+                                <input type="checkbox" id="remember-device">
+                                <span>記住此裝置 30 天</span>
+                            </label>
+                            <button type="button" class="swiss-text-btn" onclick="toggleForgotPinInfo()">忘記 PIN 碼？</button>
+                        </div>
+
+                        <div id="forgot-pin-box" class="swiss-forgot-box">
+                            若忘記個人 PIN 碼，請洽科內系統管理員協助重設；若尚未設定個人帳號，可點選下方連結以院內信箱重新認領，或先以科內共用密碼登入。
+                        </div>
+
+                        <button type="button" class="swiss-primary-btn" id="loginSubmitBtn" onclick="checkPassword()">進入工作站 →</button>
+
+                        <div id="remember-device-note" class="swiss-remember-note"></div>
+                        <div id="login-error" class="swiss-error-msg">密碼錯誤，請確認後重新輸入</div>
+
+                        <div class="swiss-divider-footer">
+                            <button type="button" class="swiss-switch-link" id="switchToActivateBtn" onclick="switchAuthView('activate')">
+                                首次使用？（科內同仁認領 / 實習生邀請碼開通 / 跨科申請）→
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 視圖 B：首次開通帳號 (動態網域偵測) -->
+                    <div id="auth-view-activate" class="swiss-view-panel is-hidden">
+                        <h2 class="swiss-form-title">首次開通帳號</h2>
+                        <p class="swiss-form-desc">請先輸入電子信箱，系統將依網域自動切換認領或實習生開通表單。</p>
+
+                        <div class="swiss-field">
+                            <label for="activate-email">電子信箱（Email）</label>
+                            <input type="email" id="activate-email" class="swiss-input" placeholder="name@chimei.org.tw 或 name@gmail.com" oninput="handleActivateEmailInput()" autocomplete="email">
+                            <div id="activate-domain-badge" class="swiss-domain-pill neutral">
+                                請先輸入完整電子信箱以辨識身分網域
+                            </div>
+                        </div>
+
+                        <!-- 情況 1：院內信箱 (@chimei.org.tw) -->
+                        <div id="activate-case-chimei" style="display:none;">
+                            <div class="swiss-field">
+                                <label for="activate-emp-id">人事號</label>
+                                <input type="text" id="activate-emp-id" class="swiss-input" placeholder="例如：A12345" autocomplete="off">
+                            </div>
+
+                            <div class="swiss-field">
+                                <label for="activate-pin">設定 4~6 碼 PIN 碼</label>
+                                <input type="password" id="activate-pin" class="swiss-input" placeholder="請設定 4~6 位數字 PIN 碼" maxlength="6" inputmode="numeric" autocomplete="new-password">
+                            </div>
+
+                            <div class="swiss-field">
+                                <label class="swiss-checkbox-label">
+                                    <input type="checkbox" id="activate-cross-dept" onchange="toggleCrossDeptField()">
+                                    <span>我非精神科 OT 同仁，需申請跨科協作權限</span>
+                                </label>
+                            </div>
+
+                            <div class="swiss-field" id="activate-cross-dept-wrap" style="display:none;">
+                                <label for="activate-dept-purpose">所屬單位與申請用途</label>
+                                <input type="text" id="activate-dept-purpose" class="swiss-input" placeholder="例如：護理部／日間病房動態協作">
+                            </div>
+                        </div>
+
+                        <!-- 情況 2：外部信箱 (如實習生 Gmail) -->
+                        <div id="activate-case-external" style="display:none;">
+                            <div class="swiss-field">
+                                <label for="activate-invite-code">梯次邀請碼</label>
+                                <input type="text" id="activate-invite-code" class="swiss-input" placeholder="例如：OT115-1-A" autocomplete="off">
+                            </div>
+
+                            <div class="swiss-field">
+                                <label for="activate-name-school">姓名與學校</label>
+                                <input type="text" id="activate-name-school" class="swiss-input" placeholder="例如：王小明／成功大學職能治療學系" autocomplete="off">
+                            </div>
+
+                            <div class="swiss-field">
+                                <label for="activate-ext-password">設定登入密碼</label>
+                                <input type="password" id="activate-ext-password" class="swiss-input" placeholder="請設定登入密碼（至少 4 碼）" maxlength="32" autocomplete="new-password">
+                            </div>
+
+                            <div class="swiss-info-callout">
+                                實習生帳號開通後，系統將自動起算 12 週（84 天）實習效期
+                            </div>
+                        </div>
+
+                        <button type="button" class="swiss-primary-btn" id="activateSubmitBtn" onclick="submitAccountActivation()">送出開通申請 →</button>
+
+                        <div id="activate-error" class="swiss-error-msg"></div>
+                        <div id="activate-success" class="swiss-success-msg"></div>
+
+                        <div class="swiss-divider-footer">
+                            <button type="button" class="swiss-switch-link" id="switchToLoginBtn" onclick="switchAuthView('login')">
+                                ← 返回快速登入
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="height:12px;"></div>
+            </section>
+        </main>
+
+        <!-- 底部頁尾 (Footer, 44px) -->
+        <footer class="swiss-footer">
+            <span>奇美醫療財團法人奇美醫院 • 精神醫學部職能治療科</span>
+            <span>帳號開通與權限問題請洽科內系統管理員</span>
+        </footer>
     </div>
 
     <!-- ========================================================
@@ -1705,41 +2210,413 @@
             { id: "D-16", name: "D-16", status: "在院團體" }
         ];
 
+        const DEVICE_TRUST_KEY = "ot_portal_device_trust_v1";
+        let CURRENT_USER_IDENTIFIER = "";
+        let isAuthRequestPending = false;
+
+        /* ========================================================
+           前端 Web Crypto SHA-256 單向雜湊 (絕不以明文傳送個人 PIN / 密碼)
+           ======================================================== */
+        async function sha256Hex(rawText) {
+            if (!window.crypto || !window.crypto.subtle) {
+                throw new Error("此瀏覽器環境不支援 Web Crypto SHA-256 加密");
+            }
+            const encoded = new TextEncoder().encode(rawText);
+            const digestBuffer = await window.crypto.subtle.digest("SHA-256", encoded);
+            const bytes = Array.from(new Uint8Array(digestBuffer));
+            return bytes.map(b => b.toString(16).padStart(2, "0")).join("");
+        }
+
+        function saveDeviceTrust(identifier) {
+            const rememberEl = document.getElementById("remember-device");
+            if (rememberEl && rememberEl.checked) {
+                const expiresAt = Date.now() + 30 * 24 * 60 * 60 * 1000;
+                localStorage.setItem(DEVICE_TRUST_KEY, JSON.stringify({
+                    identifier: identifier || "",
+                    rememberedAt: Date.now(),
+                    expiresAt: expiresAt
+                }));
+            } else {
+                localStorage.removeItem(DEVICE_TRUST_KEY);
+            }
+        }
+
+        function restoreDeviceTrust() {
+            const noteEl = document.getElementById("remember-device-note");
+            const rememberEl = document.getElementById("remember-device");
+            const idInput = document.getElementById("login-identifier");
+            if (noteEl) noteEl.style.display = "none";
+
+            try {
+                const raw = localStorage.getItem(DEVICE_TRUST_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (!parsed || !parsed.expiresAt || Date.now() >= parsed.expiresAt) {
+                    localStorage.removeItem(DEVICE_TRUST_KEY);
+                    return;
+                }
+                if (rememberEl) rememberEl.checked = true;
+                if (idInput && parsed.identifier) idInput.value = parsed.identifier;
+                if (noteEl) {
+                    const expDate = new Date(parsed.expiresAt);
+                    noteEl.innerText = `已記住此裝置（30 天效期至 ${expDate.getFullYear()}/${expDate.getMonth() + 1}/${expDate.getDate()}）`;
+                    noteEl.style.display = "block";
+                }
+            } catch (e) {
+                localStorage.removeItem(DEVICE_TRUST_KEY);
+            }
+        }
+
         /* ========================================================
            未登入全隱藏安全鎖：網頁剛載入時絕對不發送任何請求
            ======================================================== */
         document.addEventListener("DOMContentLoaded", () => {
-            // 確保主畫面完全隱藏，僅露出暗色玻璃擬態登入框
             document.getElementById("main-app").style.display = "none";
             document.getElementById("login-overlay").style.display = "flex";
+            switchAuthView("login", false);
+            restoreDeviceTrust();
+
+            const idInput = document.getElementById("login-identifier");
             const passInput = document.getElementById("site-password");
-            if (passInput) passInput.focus();
+            if (idInput && !idInput.value) {
+                idInput.focus();
+            } else if (passInput) {
+                passInput.focus();
+            }
+        });
+
+        document.getElementById("login-identifier").addEventListener("keypress", (e) => {
+            if (e.key === "Enter") checkPassword();
         });
 
         document.getElementById("site-password").addEventListener("keypress", (e) => {
             if (e.key === "Enter") checkPassword();
         });
 
-        // 登入驗證
-        function checkPassword() {
-            const input = document.getElementById("site-password");
+        // 右側驗證區狀態視圖切換 (01 / LOGIN <-> 02 / ACTIVATE)
+        function switchAuthView(viewName, shouldFocus = true) {
+            const loginView = document.getElementById("auth-view-login");
+            const activateView = document.getElementById("auth-view-activate");
+            const indicator = document.getElementById("auth-mode-indicator");
+            const loginErr = document.getElementById("login-error");
+            const actErr = document.getElementById("activate-error");
+            const actSuccess = document.getElementById("activate-success");
+            const forgotBox = document.getElementById("forgot-pin-box");
+
+            if (loginErr) loginErr.style.display = "none";
+            if (actErr) actErr.style.display = "none";
+            if (actSuccess) actSuccess.style.display = "none";
+            if (forgotBox) forgotBox.style.display = "none";
+
+            if (viewName === "activate") {
+                if (loginView) loginView.classList.add("is-hidden");
+                if (activateView) activateView.classList.remove("is-hidden");
+                if (indicator) indicator.innerText = "02 / ACTIVATE";
+                handleActivateEmailInput();
+                if (shouldFocus) {
+                    const emailEl = document.getElementById("activate-email");
+                    if (emailEl) emailEl.focus();
+                }
+            } else {
+                if (activateView) activateView.classList.add("is-hidden");
+                if (loginView) loginView.classList.remove("is-hidden");
+                if (indicator) indicator.innerText = "01 / LOGIN";
+                if (shouldFocus) {
+                    const idEl = document.getElementById("login-identifier");
+                    const passEl = document.getElementById("site-password");
+                    if (idEl && !idEl.value) idEl.focus();
+                    else if (passEl) passEl.focus();
+                }
+            }
+        }
+
+        function toggleForgotPinInfo() {
+            const box = document.getElementById("forgot-pin-box");
+            if (!box) return;
+            box.style.display = (box.style.display === "block") ? "none" : "block";
+        }
+
+        function toggleCrossDeptField() {
+            const cb = document.getElementById("activate-cross-dept");
+            const wrap = document.getElementById("activate-cross-dept-wrap");
+            if (cb && wrap) {
+                wrap.style.display = cb.checked ? "block" : "none";
+            }
+        }
+
+        // 動態網域偵測：依據 Email 即時切換「院內認領」或「外部實習生開通」表單
+        function handleActivateEmailInput() {
+            const emailInput = document.getElementById("activate-email");
+            const badge = document.getElementById("activate-domain-badge");
+            const chimeiBox = document.getElementById("activate-case-chimei");
+            const externalBox = document.getElementById("activate-case-external");
+            if (!emailInput || !badge || !chimeiBox || !externalBox) return;
+
+            const emailVal = emailInput.value.trim().toLowerCase();
+            const atIdx = emailVal.indexOf("@");
+            const domainPart = atIdx !== -1 ? emailVal.slice(atIdx + 1) : "";
+
+            if (!emailVal || atIdx === -1 || domainPart.length === 0) {
+                chimeiBox.style.display = "none";
+                externalBox.style.display = "none";
+                badge.className = "swiss-domain-pill neutral";
+                badge.innerText = "請先輸入完整電子信箱以辨識身分網域";
+            } else if (emailVal.endsWith("@chimei.org.tw")) {
+                chimeiBox.style.display = "block";
+                externalBox.style.display = "none";
+                badge.className = "swiss-domain-pill chimei";
+                badge.innerText = "✓ 院內信箱（@chimei.org.tw）：科內同仁認領 / 跨科申請";
+            } else {
+                chimeiBox.style.display = "none";
+                externalBox.style.display = "block";
+                badge.className = "swiss-domain-pill external";
+                badge.innerText = "ℹ 外部信箱：實習職能治療師邀請碼開通";
+            }
+        }
+
+        function applyServerSessionData(res, isLogin, identifierForTrust = "") {
+            CURRENT_USER_ROLE = res.role || "admin";
+            if (res.sessionToken) {
+                CURRENT_USER_PASS = res.sessionToken;
+            }
+
+            if (res.data) {
+                if (res.data.appData) appData = res.data.appData;
+                if (res.data.roomData) roomData = res.data.roomData;
+                if (res.data.rosterData) rosterData = res.data.rosterData;
+                if (res.data.calendarNote) calendarNote = res.data.calendarNote;
+                if (res.data.memoData) memoData = res.data.memoData;
+                if (res.data.marqueeText !== undefined) marqueeText = res.data.marqueeText;
+                if (res.data.todayQuote) todayQuoteFromServer = res.data.todayQuote;
+                if (res.data.calendarEvents) calendarEventsFromServer = res.data.calendarEvents;
+                if (res.data.dayCareBeds) dayCareBeds = res.data.dayCareBeds;
+                if (res.data.adminMetrics) adminMetrics = res.data.adminMetrics;
+
+                // 成員動態去識別化載入
+                if (res.data.memberStatus && Array.isArray(res.data.memberStatus) && res.data.memberStatus.length > 0) {
+                    memberStatus = res.data.memberStatus;
+                } else {
+                    memberStatus = DEFAULT_DEIDENTIFIED_MEMBERS;
+                }
+            }
+
+            if (isLogin) {
+                saveDeviceTrust(identifierForTrust);
+                document.getElementById("login-overlay").style.display = "none";
+                document.getElementById("main-app").style.display = "block";
+                showToast(`歡迎進入系統，身分：${getRoleDisplayTitle(CURRENT_USER_ROLE)}`);
+            }
+
+            // 依據 role 動態渲染專屬介面
+            renderRoleUI(CURRENT_USER_ROLE);
+        }
+
+        // 視圖 A：快速登入驗證 (支援新版 Users SHA-256 API 與舊版共用密碼向後相容)
+        async function checkPassword() {
+            if (isAuthRequestPending) return;
+
+            const idInput = document.getElementById("login-identifier");
+            const passInput = document.getElementById("site-password");
             const btn = document.getElementById("loginSubmitBtn");
             const errorMsg = document.getElementById("login-error");
-            const passVal = input.value.trim();
+            const forgotBox = document.getElementById("forgot-pin-box");
+
+            const identifier = idInput ? idInput.value.trim() : "";
+            const passVal = passInput ? passInput.value.trim() : "";
 
             if (!passVal) {
-                showLoginError("請輸入通行密碼");
+                showLoginError("請輸入 PIN 碼或通行密碼");
                 return;
             }
 
-            errorMsg.style.display = "none";
+            isAuthRequestPending = true;
+            if (errorMsg) errorMsg.style.display = "none";
+            if (forgotBox) forgotBox.style.display = "none";
             btn.innerText = "驗證授權中...";
             btn.disabled = true;
 
-            CURRENT_USER_PASS = passVal;
+            CURRENT_USER_IDENTIFIER = identifier;
 
-            // 僅在此時發送 doPost 驗證請求
-            loadDataCloud(true);
+            try {
+                // 若未填寫人事號 / 信箱，直接走舊版共用密碼通道確保現有同仁順暢通行
+                if (!identifier) {
+                    CURRENT_USER_PASS = passVal;
+                    await loadDataCloud(true, "");
+                    return;
+                }
+
+                // 填寫了人事號或信箱：先以 Web Crypto SHA-256 雜湊後呼叫新版 login API（不傳明文）
+                const passwordHash = await sha256Hex(passVal);
+                const rememberChecked = !!(document.getElementById("remember-device") && document.getElementById("remember-device").checked);
+                const noCacheUrl = API_URL + "?t=" + new Date().getTime();
+
+                const response = await fetch(noCacheUrl, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        action: "login",
+                        identifier: identifier,
+                        passwordHash: passwordHash,
+                        rememberDevice: rememberChecked
+                    })
+                });
+                const res = await response.json();
+                console.log("🔥 登入伺服器回傳：", res);
+
+                if (res.status === "success") {
+                    CURRENT_USER_PASS = res.sessionToken || passwordHash;
+                    applyServerSessionData(res, true, identifier);
+                } else if (res.message === "密碼錯誤，無權限存取" && /^(8888|7777|9999)$/.test(passVal)) {
+                    // 後端 Users API 尚未部署更新前，針對舊版共用密碼自動相容通行
+                    CURRENT_USER_PASS = passVal;
+                    await loadDataCloud(true, identifier);
+                } else {
+                    showLoginError(res.message || "帳號或 PIN 碼錯誤，請確認後重試");
+                }
+            } catch (err) {
+                console.error("登入連線錯誤", err);
+                showLoginError("網路連線錯誤，請稍後再試");
+            } finally {
+                isAuthRequestPending = false;
+                btn.innerText = "進入工作站 →";
+                btn.disabled = false;
+            }
+        }
+
+        // 視圖 B：首次開通帳號送出 (全程 SHA-256 雜湊加密送出)
+        async function submitAccountActivation() {
+            if (isAuthRequestPending) return;
+
+            const btn = document.getElementById("activateSubmitBtn");
+            const emailVal = document.getElementById("activate-email").value.trim().toLowerCase();
+            const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal);
+
+            if (!isEmailValid) {
+                showActivateFeedback("請輸入有效的電子信箱格式", true);
+                return;
+            }
+
+            let payload = null;
+            try {
+                if (emailVal.endsWith("@chimei.org.tw")) {
+                    const empId = document.getElementById("activate-emp-id").value.trim();
+                    const pin = document.getElementById("activate-pin").value.trim();
+                    const isCrossDept = document.getElementById("activate-cross-dept").checked;
+                    const deptPurpose = document.getElementById("activate-dept-purpose").value.trim();
+
+                    if (!empId) {
+                        showActivateFeedback("請輸入院內人事號", true);
+                        return;
+                    }
+                    if (!/^\d{4,6}$/.test(pin)) {
+                        showActivateFeedback("請設定 4 至 6 碼純數字 PIN 碼", true);
+                        return;
+                    }
+                    if (isCrossDept && !deptPurpose) {
+                        showActivateFeedback("勾選跨科協作申請時，請填寫所屬單位與申請用途", true);
+                        return;
+                    }
+
+                    const pinHash = await sha256Hex(pin);
+                    payload = {
+                        action: "activate",
+                        accountType: isCrossDept ? "cross_dept" : "internal_ot",
+                        email: emailVal,
+                        employeeId: empId,
+                        pinHash: pinHash,
+                        crossDepartment: isCrossDept,
+                        departmentPurpose: isCrossDept ? deptPurpose : ""
+                    };
+                } else {
+                    const inviteCode = document.getElementById("activate-invite-code").value.trim();
+                    const nameSchool = document.getElementById("activate-name-school").value.trim();
+                    const extPass = document.getElementById("activate-ext-password").value.trim();
+
+                    if (!inviteCode) {
+                        showActivateFeedback("請輸入實習生梯次邀請碼", true);
+                        return;
+                    }
+                    if (!nameSchool) {
+                        showActivateFeedback("請填寫您的姓名與學校", true);
+                        return;
+                    }
+                    if (extPass.length < 4) {
+                        showActivateFeedback("請設定至少 4 碼登入密碼", true);
+                        return;
+                    }
+
+                    const passwordHash = await sha256Hex(extPass);
+                    payload = {
+                        action: "activate",
+                        accountType: "intern",
+                        email: emailVal,
+                        inviteCode: inviteCode,
+                        nameAndSchool: nameSchool,
+                        passwordHash: passwordHash,
+                        validityDays: 84
+                    };
+                }
+            } catch (cryptoErr) {
+                console.error("雜湊運算錯誤", cryptoErr);
+                showActivateFeedback("加密模組初始化失敗，請確認瀏覽器支援 HTTPS / Web Crypto", true);
+                return;
+            }
+
+            isAuthRequestPending = true;
+            btn.innerText = "加密驗證並送出中...";
+            btn.disabled = true;
+            document.getElementById("activate-error").style.display = "none";
+            document.getElementById("activate-success").style.display = "none";
+
+            try {
+                const noCacheUrl = API_URL + "?t=" + new Date().getTime();
+                const response = await fetch(noCacheUrl, {
+                    method: "POST",
+                    body: JSON.stringify(payload)
+                });
+                const res = await response.json();
+
+                if (res.status === "success") {
+                    showActivateFeedback(res.message || "帳號開通申請已送出！系統將自動配置專屬權限，您現在可返回快速登入。", false);
+                    const idInput = document.getElementById("login-identifier");
+                    if (idInput) idInput.value = payload.employeeId || payload.email;
+                } else if (res.message === "密碼錯誤，無權限存取") {
+                    showActivateFeedback("後端新版 Users API 尚未更新部署（前端已完成 SHA-256 雜湊加密送出）；目前請先點選下方「← 返回快速登入」使用既有通行密碼登入。", true);
+                } else {
+                    showActivateFeedback(res.message || "開通失敗，請確認輸入資料與邀請碼是否正確", true);
+                }
+            } catch (err) {
+                console.error("開通連線錯誤", err);
+                showActivateFeedback("網路連線錯誤，請稍後再試", true);
+            } finally {
+                isAuthRequestPending = false;
+                btn.innerText = "送出開通申請 →";
+                btn.disabled = false;
+            }
+        }
+
+        function showActivateFeedback(msg, isError) {
+            const card = document.getElementById("loginCard");
+            const errEl = document.getElementById("activate-error");
+            const okEl = document.getElementById("activate-success");
+
+            if (isError) {
+                if (okEl) okEl.style.display = "none";
+                if (errEl) {
+                    errEl.innerText = msg;
+                    errEl.style.display = "block";
+                }
+                if (card) {
+                    card.classList.remove("shake");
+                    void card.offsetWidth;
+                    card.classList.add("shake");
+                }
+            } else {
+                if (errEl) errEl.style.display = "none";
+                if (okEl) {
+                    okEl.innerText = msg;
+                    okEl.style.display = "block";
+                }
+            }
         }
 
         function showLoginError(msg) {
@@ -1747,37 +2624,46 @@
             const errorMsg = document.getElementById("login-error");
             const btn = document.getElementById("loginSubmitBtn");
 
-            errorMsg.innerText = msg;
-            errorMsg.style.display = "block";
-            card.classList.remove("shake");
-            void card.offsetWidth; // 觸發重繪
-            card.classList.add("shake");
-
-            btn.innerText = "登入系統";
-            btn.disabled = false;
+            if (errorMsg) {
+                errorMsg.innerText = msg;
+                errorMsg.style.display = "block";
+            }
+            if (card) {
+                card.classList.remove("shake");
+                void card.offsetWidth; // 觸發重繪
+                card.classList.add("shake");
+            }
+            if (btn) {
+                btn.innerText = "進入工作站 →";
+                btn.disabled = false;
+            }
         }
 
         // 登出 / 切換身分
         function logout() {
             CURRENT_USER_PASS = "";
             CURRENT_USER_ROLE = "";
+            CURRENT_USER_IDENTIFIER = "";
             document.getElementById("site-password").value = "";
             document.getElementById("main-app").style.display = "none";
             document.getElementById("login-overlay").style.display = "flex";
-            document.getElementById("login-error").style.display = "none";
+            switchAuthView("login", false);
+            restoreDeviceTrust();
             const btn = document.getElementById("loginSubmitBtn");
-            btn.innerText = "登入系統";
-            btn.disabled = false;
+            if (btn) {
+                btn.innerText = "進入工作站 →";
+                btn.disabled = false;
+            }
             showToast("已成功登出系統");
         }
 
         /* ========================================================
            雲端資料讀取與寫入 (GAS doPost API)
            ======================================================== */
-        function loadDataCloud(isLogin = false) {
+        function loadDataCloud(isLogin = false, identifierForTrust = "") {
             const noCacheUrl = API_URL + "?t=" + new Date().getTime();
 
-            fetch(noCacheUrl, {
+            return fetch(noCacheUrl, {
                 method: "POST",
                 body: JSON.stringify({
                     action: "read",
@@ -1788,38 +2674,7 @@
             .then(res => {
                 console.log("🔥 伺服器回傳資料：", res);
                 if (res.status === 'success') {
-                    CURRENT_USER_ROLE = res.role || "admin";
-
-                    // 填入資料
-                    if (res.data) {
-                        if (res.data.appData) appData = res.data.appData;
-                        if (res.data.roomData) roomData = res.data.roomData;
-                        if (res.data.rosterData) rosterData = res.data.rosterData;
-                        if (res.data.calendarNote) calendarNote = res.data.calendarNote;
-                        if (res.data.memoData) memoData = res.data.memoData;
-                        if (res.data.marqueeText !== undefined) marqueeText = res.data.marqueeText;
-                        if (res.data.todayQuote) todayQuoteFromServer = res.data.todayQuote;
-                        if (res.data.calendarEvents) calendarEventsFromServer = res.data.calendarEvents;
-                        if (res.data.dayCareBeds) dayCareBeds = res.data.dayCareBeds;
-                        if (res.data.adminMetrics) adminMetrics = res.data.adminMetrics;
-                        
-                        // 成員動態去識別化載入
-                        if (res.data.memberStatus && Array.isArray(res.data.memberStatus) && res.data.memberStatus.length > 0) {
-                            memberStatus = res.data.memberStatus;
-                        } else {
-                            memberStatus = DEFAULT_DEIDENTIFIED_MEMBERS;
-                        }
-                    }
-
-                    if (isLogin) {
-                        document.getElementById("login-overlay").style.display = "none";
-                        document.getElementById("main-app").style.display = "block";
-                        showToast(`歡迎進入系統，身分：${getRoleDisplayTitle(CURRENT_USER_ROLE)}`);
-                    }
-
-                    // 依據 role 動態渲染專屬介面
-                    renderRoleUI(CURRENT_USER_ROLE);
-
+                    applyServerSessionData(res, isLogin, identifierForTrust);
                 } else {
                     if (isLogin) {
                         showLoginError(res.message || "密碼錯誤，無權限存取");
@@ -1835,7 +2690,7 @@
             .finally(() => {
                 const btn = document.getElementById("loginSubmitBtn");
                 if (btn) {
-                    btn.innerText = "登入系統";
+                    btn.innerText = "進入工作站 →";
                     btn.disabled = false;
                 }
             });
