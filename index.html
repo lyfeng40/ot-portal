@@ -656,8 +656,10 @@
         }
 
         .user-role-badge.role-admin { border-color: var(--forest-green); color: var(--forest-green); }
+        .user-role-badge.role-therapist { border-color: #2E5A44; color: #2E5A44; }
         .user-role-badge.role-nurse { border-color: var(--twilight-blue); color: var(--twilight-blue); }
         .user-role-badge.role-intern { border-color: #8D6E63; color: #5D4037; }
+        .user-role-badge.role-guest { border-color: #3B6673; color: #3B6673; }
 
         .btn-logout {
             background: #FFF;
@@ -1540,13 +1542,18 @@
                         </div>
 
                         <div id="forgot-pin-box" class="swiss-forgot-box">
-                            若忘記個人 PIN 碼，請洽科內系統管理員協助重設；若尚未設定個人帳號，可點選下方連結以院內信箱重新認領，或先以科內共用密碼登入。
+                            <div id="forgot-pin-text" style="margin-bottom:8px;"></div>
+                            <div id="forgot-pin-actions" style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <button type="button" id="confirmResetPinBtn" onclick="confirmResetPin()" style="background:#2C3E35; color:#FAF9F6; border:1px solid #2C3E35; border-radius:4px; padding:5px 12px; font-size:0.78rem; font-weight:700; cursor:pointer;">確認寄送重設通知</button>
+                                <button type="button" onclick="closeForgotPinBox()" style="background:#FFF; color:#6B7871; border:1px solid #DCD8CE; border-radius:4px; padding:5px 10px; font-size:0.78rem; cursor:pointer;">取消</button>
+                            </div>
                         </div>
 
                         <button type="button" class="swiss-primary-btn" id="loginSubmitBtn" onclick="checkPassword()">進入工作站 →</button>
 
                         <div id="remember-device-note" class="swiss-remember-note"></div>
                         <div id="login-error" class="swiss-error-msg">密碼錯誤，請確認後重新輸入</div>
+                        <div id="login-success" class="swiss-success-msg"></div>
 
                         <div class="swiss-divider-footer">
                             <button type="button" class="swiss-switch-link" id="switchToActivateBtn" onclick="switchAuthView('activate')">
@@ -1587,9 +1594,15 @@
                                 </label>
                             </div>
 
-                            <div class="swiss-field" id="activate-cross-dept-wrap" style="display:none;">
-                                <label for="activate-dept-purpose">所屬單位與申請用途</label>
-                                <input type="text" id="activate-dept-purpose" class="swiss-input" placeholder="例如：護理部／日間病房動態協作">
+                            <div id="activate-cross-dept-wrap" style="display:none; background:#F5F3EC; border:1px solid #DCD8CE; border-radius:4px; padding:12px; margin-bottom:16px;">
+                                <div class="swiss-field" style="margin-bottom:12px;">
+                                    <label for="activate-chimei-name">姓名</label>
+                                    <input type="text" id="activate-chimei-name" class="swiss-input" placeholder="例如：林護理師" autocomplete="name">
+                                </div>
+                                <div class="swiss-field" style="margin-bottom:0;">
+                                    <label for="activate-dept-purpose">所屬單位及申請用途</label>
+                                    <input type="text" id="activate-dept-purpose" class="swiss-input" placeholder="例如：護理部／日間病房動態協作">
+                                </div>
                             </div>
                         </div>
 
@@ -2151,9 +2164,9 @@
             }
         }
 
-        // 每 30 秒自動向試算表檢查一次最新提交資料 (僅於已登入 Admin 後啟動)
+        // 每 30 秒自動向試算表檢查一次最新提交資料 (僅於已登入 Admin / Therapist 後啟動)
         setInterval(() => {
-            if (CURRENT_USER_ROLE === 'admin' && document.getElementById("oms-count")) {
+            if ((CURRENT_USER_ROLE === 'admin' || CURRENT_USER_ROLE === 'therapist') && document.getElementById("oms-count")) {
                 fetchOmsSheetLive(false);
             }
         }, 30000);
@@ -2210,8 +2223,14 @@
             { id: "D-16", name: "D-16", status: "在院團體" }
         ];
 
+        const SESSION_USER_KEY = "ot_portal_session_user_v1";
+        const LOCAL_USER_KEY = "ot_portal_remember_user_v1";
+        const SESSION_DATA_CACHE_KEY = "ot_portal_cached_data_v1";
         const DEVICE_TRUST_KEY = "ot_portal_device_trust_v1";
+
+        let CURRENT_USER = null;
         let CURRENT_USER_IDENTIFIER = "";
+        let CURRENT_USER_PIN_HASH = "";
         let isAuthRequestPending = false;
 
         /* ========================================================
@@ -2227,54 +2246,138 @@
             return bytes.map(b => b.toString(16).padStart(2, "0")).join("");
         }
 
-        function saveDeviceTrust(identifier) {
-            const rememberEl = document.getElementById("remember-device");
-            if (rememberEl && rememberEl.checked) {
-                const expiresAt = Date.now() + 30 * 24 * 60 * 60 * 1000;
-                localStorage.setItem(DEVICE_TRUST_KEY, JSON.stringify({
-                    identifier: identifier || "",
-                    rememberedAt: Date.now(),
-                    expiresAt: expiresAt
+        function normalizeRole(rawRole) {
+            const r = String(rawRole || "").trim().toLowerCase();
+            if (r === "admin") return "admin";
+            if (r === "therapist") return "therapist";
+            if (r === "intern") return "intern";
+            if (r === "guest") return "guest";
+            if (r === "nurse") return "nurse";
+            return "guest";
+        }
+
+        function isUserObjectValid(userObj) {
+            if (!userObj || typeof userObj !== "object" || !userObj.role) return false;
+            if (userObj.expiresAt) {
+                const expMs = typeof userObj.expiresAt === "number" ? userObj.expiresAt : Date.parse(userObj.expiresAt);
+                if (!isNaN(expMs) && expMs <= Date.now()) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function persistUserSession(userObj, remember30Days) {
+            try {
+                sessionStorage.setItem(SESSION_USER_KEY, JSON.stringify(userObj));
+            } catch (e) {}
+
+            if (remember30Days === true) {
+                let rememberUntil = Date.now() + 30 * 24 * 60 * 60 * 1000;
+                if (userObj.expiresAt) {
+                    const userExp = typeof userObj.expiresAt === "number" ? userObj.expiresAt : Date.parse(userObj.expiresAt);
+                    if (!isNaN(userExp)) {
+                        rememberUntil = Math.min(rememberUntil, userExp);
+                    }
+                }
+                localStorage.setItem(LOCAL_USER_KEY, JSON.stringify({
+                    user: userObj,
+                    expiresAt: rememberUntil
                 }));
-            } else {
+            } else if (remember30Days === false) {
+                localStorage.removeItem(LOCAL_USER_KEY);
                 localStorage.removeItem(DEVICE_TRUST_KEY);
             }
         }
 
-        function restoreDeviceTrust() {
-            const noteEl = document.getElementById("remember-device-note");
-            const rememberEl = document.getElementById("remember-device");
-            const idInput = document.getElementById("login-identifier");
-            if (noteEl) noteEl.style.display = "none";
-
+        function getValidStoredSession() {
+            // 1. 優先檢查 sessionStorage
             try {
-                const raw = localStorage.getItem(DEVICE_TRUST_KEY);
-                if (!raw) return;
-                const parsed = JSON.parse(raw);
-                if (!parsed || !parsed.expiresAt || Date.now() >= parsed.expiresAt) {
-                    localStorage.removeItem(DEVICE_TRUST_KEY);
-                    return;
-                }
-                if (rememberEl) rememberEl.checked = true;
-                if (idInput && parsed.identifier) idInput.value = parsed.identifier;
-                if (noteEl) {
-                    const expDate = new Date(parsed.expiresAt);
-                    noteEl.innerText = `已記住此裝置（30 天效期至 ${expDate.getFullYear()}/${expDate.getMonth() + 1}/${expDate.getDate()}）`;
-                    noteEl.style.display = "block";
+                const rawSession = sessionStorage.getItem(SESSION_USER_KEY);
+                if (rawSession) {
+                    const parsedUser = JSON.parse(rawSession);
+                    if (isUserObjectValid(parsedUser)) {
+                        return { user: parsedUser, source: "session" };
+                    }
+                    sessionStorage.removeItem(SESSION_USER_KEY);
                 }
             } catch (e) {
-                localStorage.removeItem(DEVICE_TRUST_KEY);
+                sessionStorage.removeItem(SESSION_USER_KEY);
             }
+
+            // 2. 檢查未過期的 localStorage (30 天記住此裝置)
+            try {
+                const rawLocal = localStorage.getItem(LOCAL_USER_KEY);
+                if (rawLocal) {
+                    const parsedLocal = JSON.parse(rawLocal);
+                    if (
+                        parsedLocal &&
+                        parsedLocal.expiresAt &&
+                        Date.now() < parsedLocal.expiresAt &&
+                        isUserObjectValid(parsedLocal.user)
+                    ) {
+                        sessionStorage.setItem(SESSION_USER_KEY, JSON.stringify(parsedLocal.user));
+                        return { user: parsedLocal.user, source: "local" };
+                    }
+                    localStorage.removeItem(LOCAL_USER_KEY);
+                }
+            } catch (e) {
+                localStorage.removeItem(LOCAL_USER_KEY);
+            }
+
+            return null;
+        }
+
+        function applyCachedPortalData() {
+            try {
+                const cachedRaw = sessionStorage.getItem(SESSION_DATA_CACHE_KEY);
+                if (!cachedRaw) return false;
+                const cachedData = JSON.parse(cachedRaw);
+                if (!cachedData || typeof cachedData !== "object") return false;
+                populatePortalData(cachedData);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function populatePortalData(dataObj) {
+            if (!dataObj || typeof dataObj !== "object") return;
+            if (dataObj.appData) appData = dataObj.appData;
+            if (dataObj.roomData) roomData = dataObj.roomData;
+            if (dataObj.rosterData) rosterData = dataObj.rosterData;
+            if (dataObj.calendarNote) calendarNote = dataObj.calendarNote;
+            if (dataObj.memoData) memoData = dataObj.memoData;
+            if (dataObj.marqueeText !== undefined) marqueeText = dataObj.marqueeText;
+            if (dataObj.todayQuote) todayQuoteFromServer = dataObj.todayQuote;
+            if (dataObj.calendarEvents) calendarEventsFromServer = dataObj.calendarEvents;
+            if (dataObj.dayCareBeds) dayCareBeds = dataObj.dayCareBeds;
+            if (dataObj.adminMetrics) adminMetrics = dataObj.adminMetrics;
+
+            if (dataObj.memberStatus && Array.isArray(dataObj.memberStatus) && dataObj.memberStatus.length > 0) {
+                memberStatus = dataObj.memberStatus;
+            } else if (!memberStatus || memberStatus.length === 0) {
+                memberStatus = DEFAULT_DEIDENTIFIED_MEMBERS;
+            }
+
+            try {
+                sessionStorage.setItem(SESSION_DATA_CACHE_KEY, JSON.stringify(dataObj));
+            } catch (e) {}
         }
 
         /* ========================================================
-           未登入全隱藏安全鎖：網頁剛載入時絕對不發送任何請求
+           初始化檢查：檢查 sessionStorage / localStorage，未登入則保持安全鎖
            ======================================================== */
         document.addEventListener("DOMContentLoaded", () => {
+            const restored = getValidStoredSession();
+            if (restored && restored.user) {
+                enterWorkspaceWithUser(restored.user, null, "keep", true);
+                return;
+            }
+
             document.getElementById("main-app").style.display = "none";
             document.getElementById("login-overlay").style.display = "flex";
             switchAuthView("login", false);
-            restoreDeviceTrust();
 
             const idInput = document.getElementById("login-identifier");
             const passInput = document.getElementById("site-password");
@@ -2299,11 +2402,13 @@
             const activateView = document.getElementById("auth-view-activate");
             const indicator = document.getElementById("auth-mode-indicator");
             const loginErr = document.getElementById("login-error");
+            const loginSuccess = document.getElementById("login-success");
             const actErr = document.getElementById("activate-error");
             const actSuccess = document.getElementById("activate-success");
             const forgotBox = document.getElementById("forgot-pin-box");
 
             if (loginErr) loginErr.style.display = "none";
+            if (loginSuccess) loginSuccess.style.display = "none";
             if (actErr) actErr.style.display = "none";
             if (actSuccess) actSuccess.style.display = "none";
             if (forgotBox) forgotBox.style.display = "none";
@@ -2330,10 +2435,93 @@
             }
         }
 
+        // 忘記 PIN 碼：檢查 identifier 後展開確認操作
         function toggleForgotPinInfo() {
+            const idInput = document.getElementById("login-identifier");
             const box = document.getElementById("forgot-pin-box");
-            if (!box) return;
-            box.style.display = (box.style.display === "block") ? "none" : "block";
+            const textEl = document.getElementById("forgot-pin-text");
+            const actionsEl = document.getElementById("forgot-pin-actions");
+            const loginErr = document.getElementById("login-error");
+            const loginSuccess = document.getElementById("login-success");
+
+            const identifier = idInput ? idInput.value.trim() : "";
+            if (loginErr) loginErr.style.display = "none";
+            if (loginSuccess) loginSuccess.style.display = "none";
+
+            if (!identifier) {
+                if (box) box.style.display = "none";
+                showLoginError("請先輸入上方「人事號 或 註冊信箱」，再點擊忘記 PIN 碼？");
+                if (idInput) idInput.focus();
+                return;
+            }
+
+            if (box && textEl) {
+                if (box.style.display === "block") {
+                    box.style.display = "none";
+                    return;
+                }
+                textEl.innerText = `將協助帳號「${identifier}」申請 PIN 碼重設（寄送重設連結或臨時 PIN 碼至註冊信箱），確定要送出嗎？`;
+                if (actionsEl) actionsEl.style.display = "flex";
+                box.style.display = "block";
+            }
+        }
+
+        function closeForgotPinBox() {
+            const box = document.getElementById("forgot-pin-box");
+            if (box) box.style.display = "none";
+        }
+
+        // 動作 3：忘記 PIN 碼送出 ({ action: 'resetPin', identifier })
+        async function confirmResetPin() {
+            if (isAuthRequestPending) return;
+            const idInput = document.getElementById("login-identifier");
+            const confirmBtn = document.getElementById("confirmResetPinBtn");
+            const box = document.getElementById("forgot-pin-box");
+            const loginSuccess = document.getElementById("login-success");
+            const identifier = idInput ? idInput.value.trim() : "";
+
+            if (!identifier) {
+                closeForgotPinBox();
+                showLoginError("請先輸入人事號或註冊信箱");
+                return;
+            }
+
+            isAuthRequestPending = true;
+            if (confirmBtn) {
+                confirmBtn.innerText = "寄送中...";
+                confirmBtn.disabled = true;
+            }
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        action: "resetPin",
+                        identifier: identifier
+                    })
+                });
+                const res = await response.json();
+                closeForgotPinBox();
+
+                if (res.success === true || res.status === "success") {
+                    if (loginSuccess) {
+                        loginSuccess.innerText = res.message || "已發送 PIN 碼重設通知至您的註冊信箱，請查收。";
+                        loginSuccess.style.display = "block";
+                    }
+                } else {
+                    showLoginError(res.message || "無法重設 PIN 碼，請確認人事號或信箱是否正確");
+                }
+            } catch (err) {
+                console.error("忘記 PIN 碼連線錯誤", err);
+                closeForgotPinBox();
+                showLoginError("網路連線錯誤，請稍後再試");
+            } finally {
+                isAuthRequestPending = false;
+                if (confirmBtn) {
+                    confirmBtn.innerText = "確認寄送重設通知";
+                    confirmBtn.disabled = false;
+                }
+            }
         }
 
         function toggleCrossDeptField() {
@@ -2374,44 +2562,81 @@
             }
         }
 
-        function applyServerSessionData(res, isLogin, identifierForTrust = "") {
-            CURRENT_USER_ROLE = res.role || "admin";
+        function enterWorkspaceWithUser(userObj, serverData, rememberMode, isAutoRestore = false) {
+            const normalizedRole = normalizeRole(userObj.role);
+            CURRENT_USER = Object.assign({}, userObj, { role: userObj.role });
+            CURRENT_USER_ROLE = normalizedRole;
+
+            persistUserSession(CURRENT_USER, rememberMode);
+
+            if (serverData) {
+                populatePortalData(serverData);
+            } else {
+                const hadCache = applyCachedPortalData();
+                if (!hadCache && (!memberStatus || memberStatus.length === 0)) {
+                    memberStatus = DEFAULT_DEIDENTIFIED_MEMBERS;
+                }
+                // 嘗試向後端同步最新內頁資料 (帶入識別資訊 / 相容憑證)
+                syncPortalDataSilently(CURRENT_USER);
+            }
+
+            document.getElementById("login-overlay").style.display = "none";
+            document.getElementById("main-app").style.display = "block";
+
+            if (!isAutoRestore) {
+                const displayName = CURRENT_USER.name || getRoleDisplayTitle(CURRENT_USER_ROLE);
+                showToast(`歡迎進入系統，${displayName}（${CURRENT_USER.role || CURRENT_USER_ROLE}）`);
+            }
+
+            renderRoleUI(CURRENT_USER_ROLE, CURRENT_USER);
+        }
+
+        function syncPortalDataSilently(userObj) {
+            const payload = {
+                action: "read",
+                identifier: (userObj && (userObj.loginId || userObj.email)) || "",
+                loginId: (userObj && userObj.loginId) || "",
+                email: (userObj && userObj.email) || "",
+                role: (userObj && userObj.role) || "",
+                pinHash: CURRENT_USER_PIN_HASH || "",
+                password: CURRENT_USER_PASS || undefined
+            };
+            fetch(API_URL, {
+                method: "POST",
+                body: JSON.stringify(payload)
+            })
+            .then(r => r.json())
+            .then(res => {
+                if ((res.status === "success" || res.success === true) && res.data) {
+                    populatePortalData(res.data);
+                    renderRoleUI(CURRENT_USER_ROLE, CURRENT_USER);
+                }
+            })
+            .catch(() => {});
+        }
+
+        function applyServerSessionData(res, isLogin, rememberMode = false, fallbackUser = null) {
+            const rawRole = (res.user && res.user.role) || res.role || "Admin";
+            const normalizedRole = normalizeRole(rawRole);
+            const userObj = res.user || fallbackUser || {
+                loginId: CURRENT_USER_IDENTIFIER || "",
+                email: "",
+                name: getRoleDisplayTitle(normalizedRole),
+                role: rawRole,
+                expiresAt: null
+            };
             if (res.sessionToken) {
                 CURRENT_USER_PASS = res.sessionToken;
             }
-
-            if (res.data) {
-                if (res.data.appData) appData = res.data.appData;
-                if (res.data.roomData) roomData = res.data.roomData;
-                if (res.data.rosterData) rosterData = res.data.rosterData;
-                if (res.data.calendarNote) calendarNote = res.data.calendarNote;
-                if (res.data.memoData) memoData = res.data.memoData;
-                if (res.data.marqueeText !== undefined) marqueeText = res.data.marqueeText;
-                if (res.data.todayQuote) todayQuoteFromServer = res.data.todayQuote;
-                if (res.data.calendarEvents) calendarEventsFromServer = res.data.calendarEvents;
-                if (res.data.dayCareBeds) dayCareBeds = res.data.dayCareBeds;
-                if (res.data.adminMetrics) adminMetrics = res.data.adminMetrics;
-
-                // 成員動態去識別化載入
-                if (res.data.memberStatus && Array.isArray(res.data.memberStatus) && res.data.memberStatus.length > 0) {
-                    memberStatus = res.data.memberStatus;
-                } else {
-                    memberStatus = DEFAULT_DEIDENTIFIED_MEMBERS;
-                }
-            }
-
             if (isLogin) {
-                saveDeviceTrust(identifierForTrust);
-                document.getElementById("login-overlay").style.display = "none";
-                document.getElementById("main-app").style.display = "block";
-                showToast(`歡迎進入系統，身分：${getRoleDisplayTitle(CURRENT_USER_ROLE)}`);
+                enterWorkspaceWithUser(userObj, res.data || null, rememberMode, false);
+            } else {
+                if (res.data) populatePortalData(res.data);
+                renderRoleUI(normalizedRole, userObj);
             }
-
-            // 依據 role 動態渲染專屬介面
-            renderRoleUI(CURRENT_USER_ROLE);
         }
 
-        // 視圖 A：快速登入驗證 (支援新版 Users SHA-256 API 與舊版共用密碼向後相容)
+        // 動作 1：【快速登入】 (action: 'login', identifier, pinHash) + 舊版共用密碼相容
         async function checkPassword() {
             if (isAuthRequestPending) return;
 
@@ -2419,10 +2644,12 @@
             const passInput = document.getElementById("site-password");
             const btn = document.getElementById("loginSubmitBtn");
             const errorMsg = document.getElementById("login-error");
+            const successMsg = document.getElementById("login-success");
             const forgotBox = document.getElementById("forgot-pin-box");
 
             const identifier = idInput ? idInput.value.trim() : "";
             const passVal = passInput ? passInput.value.trim() : "";
+            const rememberChecked = !!(document.getElementById("remember-device") && document.getElementById("remember-device").checked);
 
             if (!passVal) {
                 showLoginError("請輸入 PIN 碼或通行密碼");
@@ -2431,6 +2658,7 @@
 
             isAuthRequestPending = true;
             if (errorMsg) errorMsg.style.display = "none";
+            if (successMsg) successMsg.style.display = "none";
             if (forgotBox) forgotBox.style.display = "none";
             btn.innerText = "驗證授權中...";
             btn.disabled = true;
@@ -2438,38 +2666,32 @@
             CURRENT_USER_IDENTIFIER = identifier;
 
             try {
-                // 若未填寫人事號 / 信箱，直接走舊版共用密碼通道確保現有同仁順暢通行
+                // 若未填寫人事號 / 信箱，走舊版共用密碼通道確保現有同仁相容通行
                 if (!identifier) {
                     CURRENT_USER_PASS = passVal;
-                    await loadDataCloud(true, "");
+                    await loadDataCloud(true, rememberChecked);
                     return;
                 }
 
-                // 填寫了人事號或信箱：先以 Web Crypto SHA-256 雜湊後呼叫新版 login API（不傳明文）
-                const passwordHash = await sha256Hex(passVal);
-                const rememberChecked = !!(document.getElementById("remember-device") && document.getElementById("remember-device").checked);
-                const noCacheUrl = API_URL + "?t=" + new Date().getTime();
+                // 使用 Web Crypto API SHA-256 轉為 64 字元小寫十六進位 pinHash，絕不傳送明文
+                const pinHash = await sha256Hex(passVal);
+                CURRENT_USER_PIN_HASH = pinHash;
 
-                const response = await fetch(noCacheUrl, {
+                const response = await fetch(API_URL, {
                     method: "POST",
                     body: JSON.stringify({
                         action: "login",
                         identifier: identifier,
-                        passwordHash: passwordHash,
-                        rememberDevice: rememberChecked
+                        pinHash: pinHash
                     })
                 });
                 const res = await response.json();
                 console.log("🔥 登入伺服器回傳：", res);
 
-                if (res.status === "success") {
-                    CURRENT_USER_PASS = res.sessionToken || passwordHash;
-                    applyServerSessionData(res, true, identifier);
-                } else if (res.message === "密碼錯誤，無權限存取" && /^(8888|7777|9999)$/.test(passVal)) {
-                    // 後端 Users API 尚未部署更新前，針對舊版共用密碼自動相容通行
-                    CURRENT_USER_PASS = passVal;
-                    await loadDataCloud(true, identifier);
+                if (res.success === true && res.user) {
+                    enterWorkspaceWithUser(res.user, res.data || null, rememberChecked, false);
                 } else {
+                    CURRENT_USER_PIN_HASH = "";
                     showLoginError(res.message || "帳號或 PIN 碼錯誤，請確認後重試");
                 }
             } catch (err) {
@@ -2482,7 +2704,7 @@
             }
         }
 
-        // 視圖 B：首次開通帳號送出 (全程 SHA-256 雜湊加密送出)
+        // 動作 2：【首次開通帳號】 (action: 'activate')
         async function submitAccountActivation() {
             if (isAuthRequestPending) return;
 
@@ -2496,14 +2718,20 @@
             }
 
             let payload = null;
+            let computedPinHash = "";
+            let isChimeiDomain = emailVal.endsWith("@chimei.org.tw");
+
             try {
-                if (emailVal.endsWith("@chimei.org.tw")) {
-                    const empId = document.getElementById("activate-emp-id").value.trim();
+                if (isChimeiDomain) {
+                    const loginId = document.getElementById("activate-emp-id").value.trim();
                     const pin = document.getElementById("activate-pin").value.trim();
                     const isCrossDept = document.getElementById("activate-cross-dept").checked;
-                    const deptPurpose = document.getElementById("activate-dept-purpose").value.trim();
+                    const chimeiNameEl = document.getElementById("activate-chimei-name");
+                    const deptPurposeEl = document.getElementById("activate-dept-purpose");
+                    const crossName = chimeiNameEl ? chimeiNameEl.value.trim() : "";
+                    const unitNote = deptPurposeEl ? deptPurposeEl.value.trim() : "";
 
-                    if (!empId) {
+                    if (!loginId) {
                         showActivateFeedback("請輸入院內人事號", true);
                         return;
                     }
@@ -2511,20 +2739,23 @@
                         showActivateFeedback("請設定 4 至 6 碼純數字 PIN 碼", true);
                         return;
                     }
-                    if (isCrossDept && !deptPurpose) {
-                        showActivateFeedback("勾選跨科協作申請時，請填寫所屬單位與申請用途", true);
+                    if (isCrossDept && !crossName) {
+                        showActivateFeedback("勾選跨科協作申請時，請填寫姓名", true);
+                        return;
+                    }
+                    if (isCrossDept && !unitNote) {
+                        showActivateFeedback("勾選跨科協作申請時，請填寫所屬單位及申請用途", true);
                         return;
                     }
 
-                    const pinHash = await sha256Hex(pin);
+                    computedPinHash = await sha256Hex(pin);
                     payload = {
                         action: "activate",
-                        accountType: isCrossDept ? "cross_dept" : "internal_ot",
                         email: emailVal,
-                        employeeId: empId,
-                        pinHash: pinHash,
-                        crossDepartment: isCrossDept,
-                        departmentPurpose: isCrossDept ? deptPurpose : ""
+                        loginId: loginId,
+                        name: isCrossDept ? crossName : "",
+                        unitNote: isCrossDept ? unitNote : "",
+                        pinHash: computedPinHash
                     };
                 } else {
                     const inviteCode = document.getElementById("activate-invite-code").value.trim();
@@ -2544,15 +2775,13 @@
                         return;
                     }
 
-                    const passwordHash = await sha256Hex(extPass);
+                    computedPinHash = await sha256Hex(extPass);
                     payload = {
                         action: "activate",
-                        accountType: "intern",
                         email: emailVal,
                         inviteCode: inviteCode,
-                        nameAndSchool: nameSchool,
-                        passwordHash: passwordHash,
-                        validityDays: 84
+                        name: nameSchool,
+                        pinHash: computedPinHash
                     };
                 }
             } catch (cryptoErr) {
@@ -2568,22 +2797,42 @@
             document.getElementById("activate-success").style.display = "none";
 
             try {
-                const noCacheUrl = API_URL + "?t=" + new Date().getTime();
-                const response = await fetch(noCacheUrl, {
+                const response = await fetch(API_URL, {
                     method: "POST",
                     body: JSON.stringify(payload)
                 });
                 const res = await response.json();
+                console.log("🔥 開通伺服器回傳：", res);
 
-                if (res.status === "success") {
-                    showActivateFeedback(res.message || "帳號開通申請已送出！系統將自動配置專屬權限，您現在可返回快速登入。", false);
+                if (res.status === "Pending") {
+                    // 跨科申請：顯示已寄信通知管理員審核，並切換回登入視圖
+                    switchAuthView("login", false);
                     const idInput = document.getElementById("login-identifier");
-                    if (idInput) idInput.value = payload.employeeId || payload.email;
-                } else if (res.message === "密碼錯誤，無權限存取") {
-                    showActivateFeedback("後端新版 Users API 尚未更新部署（前端已完成 SHA-256 雜湊加密送出）；目前請先點選下方「← 返回快速登入」使用既有通行密碼登入。", true);
-                } else {
-                    showActivateFeedback(res.message || "開通失敗，請確認輸入資料與邀請碼是否正確", true);
+                    const loginSuccess = document.getElementById("login-success");
+                    if (idInput) idInput.value = payload.loginId || payload.email;
+                    if (loginSuccess) {
+                        loginSuccess.innerText = res.message || "跨科協作申請已送出！系統已寄信通知科內管理員審核，待核准後即可使用人事號與設定的 PIN 碼登入。";
+                        loginSuccess.style.display = "block";
+                    }
+                    showToast("跨科申請已送出，已通知管理員審核");
+                    return;
                 }
+
+                if (res.success === true || res.status === "Active") {
+                    // 科內預填白名單認領成功 / 實習生開通成功：直接執行登入進站流程
+                    CURRENT_USER_PIN_HASH = computedPinHash;
+                    const activatedUser = res.user || {
+                        loginId: payload.loginId || "",
+                        email: payload.email,
+                        name: payload.name || payload.loginId || payload.email,
+                        role: isChimeiDomain ? "Therapist" : "Intern",
+                        expiresAt: res.expiresAt || null
+                    };
+                    enterWorkspaceWithUser(activatedUser, res.data || null, false, false);
+                    return;
+                }
+
+                showActivateFeedback(res.message || "開通失敗，請確認輸入資料與邀請碼是否正確", true);
             } catch (err) {
                 console.error("開通連線錯誤", err);
                 showActivateFeedback("網路連線錯誤，請稍後再試", true);
@@ -2622,8 +2871,10 @@
         function showLoginError(msg) {
             const card = document.getElementById("loginCard");
             const errorMsg = document.getElementById("login-error");
+            const successMsg = document.getElementById("login-success");
             const btn = document.getElementById("loginSubmitBtn");
 
+            if (successMsg) successMsg.style.display = "none";
             if (errorMsg) {
                 errorMsg.innerText = msg;
                 errorMsg.style.display = "block";
@@ -2639,31 +2890,51 @@
             }
         }
 
-        // 登出 / 切換身分
+        // 登出 / 切換身分：務必清除 sessionStorage 與 localStorage 登入紀錄
         function logout() {
+            CURRENT_USER = null;
             CURRENT_USER_PASS = "";
             CURRENT_USER_ROLE = "";
             CURRENT_USER_IDENTIFIER = "";
-            document.getElementById("site-password").value = "";
+            CURRENT_USER_PIN_HASH = "";
+
+            try {
+                sessionStorage.removeItem(SESSION_USER_KEY);
+                sessionStorage.removeItem(SESSION_DATA_CACHE_KEY);
+                sessionStorage.removeItem("ot_logged_in_pass");
+            } catch (e) {}
+
+            try {
+                localStorage.removeItem(LOCAL_USER_KEY);
+                localStorage.removeItem(DEVICE_TRUST_KEY);
+            } catch (e) {}
+
+            const idInput = document.getElementById("login-identifier");
+            const passInput = document.getElementById("site-password");
+            const rememberEl = document.getElementById("remember-device");
+            const rememberNote = document.getElementById("remember-device-note");
+            if (idInput) idInput.value = "";
+            if (passInput) passInput.value = "";
+            if (rememberEl) rememberEl.checked = false;
+            if (rememberNote) rememberNote.style.display = "none";
+
             document.getElementById("main-app").style.display = "none";
             document.getElementById("login-overlay").style.display = "flex";
             switchAuthView("login", false);
-            restoreDeviceTrust();
+
             const btn = document.getElementById("loginSubmitBtn");
             if (btn) {
                 btn.innerText = "進入工作站 →";
                 btn.disabled = false;
             }
-            showToast("已成功登出系統");
+            showToast("已成功登出並清除裝置登入紀錄");
         }
 
         /* ========================================================
            雲端資料讀取與寫入 (GAS doPost API)
            ======================================================== */
-        function loadDataCloud(isLogin = false, identifierForTrust = "") {
-            const noCacheUrl = API_URL + "?t=" + new Date().getTime();
-
-            return fetch(noCacheUrl, {
+        function loadDataCloud(isLogin = false, remember30Days = false) {
+            return fetch(API_URL, {
                 method: "POST",
                 body: JSON.stringify({
                     action: "read",
@@ -2673,8 +2944,8 @@
             .then(res => res.json())
             .then(res => {
                 console.log("🔥 伺服器回傳資料：", res);
-                if (res.status === 'success') {
-                    applyServerSessionData(res, isLogin, identifierForTrust);
+                if (res.status === 'success' || res.success === true) {
+                    applyServerSessionData(res, isLogin, remember30Days);
                 } else {
                     if (isLogin) {
                         showLoginError(res.message || "密碼錯誤，無權限存取");
@@ -2700,6 +2971,8 @@
             const payload = {
                 action: "write",
                 password: CURRENT_USER_PASS,
+                identifier: (CURRENT_USER && (CURRENT_USER.loginId || CURRENT_USER.email)) || "",
+                pinHash: CURRENT_USER_PIN_HASH || "",
                 type: type,
                 data: dataObj
             };
@@ -2720,16 +2993,20 @@
         }
 
         function getRoleDisplayTitle(role) {
-            if (role === 'admin') return "職能治療師";
-            if (role === 'nurse') return "日間護理人員";
-            if (role === 'intern') return "實習學生";
+            const r = normalizeRole(role);
+            if (r === 'admin') return "職能治療師";
+            if (r === 'therapist') return "臨床職能治療師";
+            if (r === 'nurse') return "日間護理人員";
+            if (r === 'intern') return "實習職能治療師";
+            if (r === 'guest') return "跨科協作人員";
             return "訪客";
         }
 
         /* ========================================================
-           依後端回傳的 role 動態渲染專屬畫面 (核心路由邏輯)
+           依後端回傳的 role 動態渲染專屬畫面 (支援 Admin / Therapist / Intern / Guest / Nurse)
            ======================================================== */
-        function renderRoleUI(role) {
+        function renderRoleUI(rawRole, userObj = CURRENT_USER) {
+            const role = normalizeRole(rawRole);
             const roleTag = document.getElementById("user-role-tag");
             const roleName = document.getElementById("role-name");
             const roleIcon = document.getElementById("role-icon");
@@ -2741,7 +3018,6 @@
             const fabBtn = document.getElementById("fabAddBtn");
             const searchSection = document.getElementById("search-section");
             const nurseGuideBar = document.getElementById("nurse-guide-bar");
-            const marqueeBar = document.getElementById("marquee-bar");
 
             // 日期與名言
             const today = new Date();
@@ -2750,17 +3026,12 @@
 
             // 重設 Role 標籤樣式
             roleTag.className = "user-role-badge role-" + role;
+            const userDisplayName = (userObj && userObj.name) ? userObj.name.trim() : "";
+            const rawRoleLabel = (userObj && userObj.role) ? userObj.role : rawRole;
 
-            if (role === 'admin') {
-                /* ----------------------------------------------------
-                   【角色 A：role === 'admin' 8888 治療師】
-                   - 新增『即時數據儀表板』(dayCareBeds 占床率 + adminMetrics + OMS-15)
-                   - 顯示『日間成員即時動態看板（memberStatus）』
-                   - 顯示『臨床 / 教學 / 行政』快捷工具區 (企劃書檢核、評估教學)
-                   - 原有卡片區保留全部內容與 FAB 新增功能
-                   ---------------------------------------------------- */
-                roleName.innerText = "職能治療師 (Admin)";
-                roleIcon.innerText = "👨‍⚕️";
+            if (role === 'admin' || role === 'therapist') {
+                roleName.innerText = userDisplayName ? `${userDisplayName} (${rawRoleLabel || (role === 'admin' ? 'Admin' : 'Therapist')})` : (role === 'admin' ? "職能治療師 (Admin)" : "臨床治療師 (Therapist)");
+                roleIcon.innerText = role === 'admin' ? "👨‍⚕️" : "🩺";
                 appMainTitle.innerText = "精神醫學部職能治療入口網";
 
                 nurseGuideBar.style.display = "none";
@@ -2771,7 +3042,6 @@
                 cardContainer.style.display = "grid";
                 fabBtn.style.display = "flex";
 
-                // 渲染各區塊
                 renderDashboard(role);
                 renderMemberBoard(role);
                 renderToolsSection(role);
@@ -2779,14 +3049,7 @@
                 updateMarqueeUI();
 
             } else if (role === 'nurse') {
-                /* ----------------------------------------------------
-                   【角色 B：role === 'nurse' 7777 日間護理人員】
-                   - 隱藏所有 OT 內部卡片、日曆與教學區
-                   - 畫面上只顯示『日間照護即時占床數』與『日間成員即時動態看板』
-                   - 護理人員可直接點擊成員代號切換狀態 (在院團體/外出門診/職訓/請假)
-                   - 點擊後自動發送 action: 'write', type: 'memberStatus' 回存 GAS
-                   ---------------------------------------------------- */
-                roleName.innerText = "日間護理人員 (Nurse)";
+                roleName.innerText = userDisplayName ? `${userDisplayName} (Nurse)` : "日間護理人員 (Nurse)";
                 roleIcon.innerText = "👩‍⚕️";
                 appMainTitle.innerText = "日間照護護理動態管理站";
 
@@ -2798,33 +3061,44 @@
                 dashboardSection.style.display = "block";
                 memberBoardSection.style.display = "block";
 
-                // 護理人員僅渲染占床數據與成員動態
                 renderDashboard(role);
                 renderMemberBoard(role);
                 updateMarqueeUI();
 
             } else if (role === 'intern') {
-                /* ----------------------------------------------------
-                   【角色 C：role === 'intern' 9999 實習生】
-                   - 隱藏日間成員個人動態 (memberStatus) 與行政 OMS-15 數據
-                   - 僅顯示原本允許的卡片 (公務日曆、空間、慢跑等)
-                   - 顯示『教學督導指引區』(企劃書紅綠燈自檢、期刊 PICO、評估工具教學)
-                   ---------------------------------------------------- */
-                roleName.innerText = "實習學生 (Intern)";
+                roleName.innerText = userDisplayName ? `${userDisplayName} (${rawRoleLabel || 'Intern'})` : "實習學生 (Intern)";
                 roleIcon.innerText = "🎓";
                 appMainTitle.innerText = "職能治療實習教學指引網";
 
                 nurseGuideBar.style.display = "none";
-                dashboardSection.style.display = "none"; // 隱藏行政數據儀表板
-                memberBoardSection.style.display = "none"; // 嚴格隱藏成員個人動態
+                dashboardSection.style.display = "none";
+                memberBoardSection.style.display = "none";
                 searchSection.style.display = "block";
                 toolsSection.style.display = "block";
                 cardContainer.style.display = "grid";
-                fabBtn.style.display = "none"; // 實習生不開放任意新增卡片
+                fabBtn.style.display = "none";
 
-                // 實習生專屬教學指引
                 renderToolsSection(role);
-                renderCards(role); // 過濾行政敏感卡片
+                renderCards(role);
+                updateMarqueeUI();
+
+            } else {
+                // Guest（跨科協作人員）：顯示日間占床數、唯讀成員看板與非敏感公開卡片
+                roleName.innerText = userDisplayName ? `${userDisplayName} (${rawRoleLabel || 'Guest'})` : "跨科協作人員 (Guest)";
+                roleIcon.innerText = "🤝";
+                appMainTitle.innerText = "精神醫學部職能治療跨科協作站";
+
+                nurseGuideBar.style.display = "none";
+                dashboardSection.style.display = "block";
+                memberBoardSection.style.display = "block";
+                searchSection.style.display = "block";
+                toolsSection.style.display = "none";
+                cardContainer.style.display = "grid";
+                fabBtn.style.display = "none";
+
+                renderDashboard(role);
+                renderMemberBoard(role);
+                renderCards(role);
                 updateMarqueeUI();
             }
         }
@@ -2867,8 +3141,8 @@
             `;
             grid.appendChild(bedCard);
 
-            // 若為 admin，額外渲染「團體出席率」與「OMS-15 去汙名化問卷」
-            if (role === 'admin') {
+            // 若為 admin 或 therapist，額外渲染「團體出席率」與「OMS-15 去汙名化問卷」
+            if (role === 'admin' || role === 'therapist') {
                 // 2. 團體出席率
                 const groupCard = document.createElement("div");
                 groupCard.className = "metric-card";
@@ -3006,7 +3280,7 @@
                 `;
 
                 // 點擊事件：護理人員與治療師皆可切換狀態
-                if (role === 'nurse' || role === 'admin') {
+                if (role === 'nurse' || role === 'admin' || role === 'therapist') {
                     tile.onclick = () => openMemberModal(member.id, member.status);
                     tile.title = "點擊切換狀態";
                 }
@@ -3157,9 +3431,9 @@
                 document.getElementById('leave-display-text').innerText = rosterData.leave || "無";
             }
 
-            // 實習生過濾掉行政敏感卡片
+            // 實習生與跨科訪客過濾掉行政敏感卡片
             let filteredCards = appData;
-            if (role === 'intern') {
+            if (role === 'intern' || role === 'guest') {
                 filteredCards = appData.filter(card => {
                     const id = (card.id || "").toLowerCase();
                     const title = (card.title || "");
@@ -3362,6 +3636,8 @@
                 body: JSON.stringify({
                     action: "write",
                     password: CURRENT_USER_PASS,
+                    identifier: (CURRENT_USER && (CURRENT_USER.loginId || CURRENT_USER.email)) || "",
+                    pinHash: CURRENT_USER_PIN_HASH || "",
                     type: "addLink",
                     data: newLinkData
                 })
