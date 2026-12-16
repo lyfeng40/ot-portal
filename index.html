@@ -1555,7 +1555,7 @@
                     <!-- 視圖 A：快速登入 (預設顯示) -->
                     <div id="auth-view-login" class="swiss-view-panel">
                         <h2 class="swiss-form-title">快速登入</h2>
-                        <p class="swiss-form-desc">請使用人事號、註冊信箱或科內通行密碼進行身分驗證。</p>
+                        <p class="swiss-form-desc">請使用院內人事號或註冊信箱搭配 PIN 碼／密碼進行身分驗證。</p>
 
                         <div class="swiss-field">
                             <label for="login-identifier">人事號 或 註冊信箱</label>
@@ -1564,7 +1564,7 @@
 
                         <div class="swiss-field">
                             <label for="site-password">PIN 碼 / 密碼</label>
-                            <input type="password" id="site-password" class="swiss-input" placeholder="請輸入 PIN 碼或通行密碼" maxlength="32" autocomplete="current-password">
+                            <input type="password" id="site-password" class="swiss-input" placeholder="請輸入 PIN 碼 / 密碼" maxlength="32" autocomplete="current-password">
                         </div>
 
                         <div class="swiss-aux-row">
@@ -1869,12 +1869,12 @@
         const API_URL = "https://script.google.com/macros/s/AKfycbw6HotMwrrkXmYJM1yJNUZonTABHIeEv03odAsN8YS4EgCosc31mUFHHfURVJJKTc7x/exec";
         
         // 全域身分與狀態
-        let CURRENT_USER_PASS = "";
-        let CURRENT_USER_ROLE = ""; // 'admin' | 'nurse' | 'intern'
+        let CURRENT_USER_ROLE = ""; // 'admin' | 'therapist' | 'nurse' | 'intern' | 'guest'
         let ACTIVE_MEMBER_EDIT_ID = null;
 
-        // 資料模型
+        // 資料模型與權限矩陣
         let appData = [];
+        let portalPermissions = { showDashboard: "TRUE", showMarquee: "TRUE", canWrite: "ALL" };
         let roomData = { assess: Array(5).fill(null).map(() => ({ am: "空缺", pm: "空缺" })), room2: Array(5).fill(null).map(() => ({ am: "空缺", pm: "空缺" })), remark: "" };
         let calendarNote = "";
         let rosterData = { leave: "", remark: "" };
@@ -2115,7 +2115,6 @@
 
         let CURRENT_USER = null;
         let CURRENT_USER_IDENTIFIER = "";
-        let CURRENT_USER_PIN_HASH = "";
         let isAuthRequestPending = false;
 
         /* ========================================================
@@ -2238,6 +2237,9 @@
             if (dataObj.calendarEvents) calendarEventsFromServer = dataObj.calendarEvents;
             if (dataObj.dayCareBeds) dayCareBeds = dataObj.dayCareBeds;
             if (dataObj.adminMetrics) adminMetrics = dataObj.adminMetrics;
+            if (dataObj.permissions && typeof dataObj.permissions === "object") {
+                portalPermissions = dataObj.permissions;
+            }
 
             if (dataObj.memberStatus && Array.isArray(dataObj.memberStatus) && dataObj.memberStatus.length > 0) {
                 memberStatus = dataObj.memberStatus;
@@ -2248,6 +2250,24 @@
             try {
                 sessionStorage.setItem(SESSION_DATA_CACHE_KEY, JSON.stringify(dataObj));
             } catch (e) {}
+        }
+
+        function getEffectivePermissions(rawRole) {
+            const role = normalizeRole(rawRole);
+            const p = portalPermissions || {};
+            const norm = (val, fallback) => {
+                if (val === undefined || val === null || val === "") return fallback;
+                if (val === true) return "TRUE";
+                if (val === false) return "FALSE";
+                return String(val).trim().toUpperCase();
+            };
+            const defaultDash = (role === "intern" || role === "guest") ? "FALSE" : (role === "nurse" ? "BEDS_ONLY" : "TRUE");
+            const defaultWrite = (role === "admin" || role === "therapist") ? "ALL" : "NONE";
+            return {
+                showDashboard: norm(p.showDashboard, defaultDash),
+                showMarquee: norm(p.showMarquee, "TRUE"),
+                canWrite: norm(p.canWrite, defaultWrite)
+            };
         }
 
         /* ========================================================
@@ -2263,12 +2283,11 @@
 
             // 無有效登入紀錄：清除記憶體狀態，強制顯示雜誌雙欄登入遮罩
             CURRENT_USER = null;
-            CURRENT_USER_PASS = "";
             CURRENT_USER_ROLE = "";
             CURRENT_USER_IDENTIFIER = "";
-            CURRENT_USER_PIN_HASH = "";
             appData = [];
             memberStatus = [];
+            portalPermissions = { showDashboard: "FALSE", showMarquee: "FALSE", canWrite: "NONE" };
 
             const mainApp = document.getElementById("main-app");
             const loginOverlay = document.getElementById("login-overlay");
@@ -2476,14 +2495,15 @@
             persistUserSession(CURRENT_USER, rememberMode);
 
             if (serverData) {
+                // 登入或開通成功時已附帶完整 res.data，直接套用渲染，不再重複打 read
                 populatePortalData(serverData);
             } else {
+                // 自動登入恢復時先載入暫存資料並背景向後端同步最新資料
                 const hadCache = applyCachedPortalData();
                 if (!hadCache && (!memberStatus || memberStatus.length === 0)) {
                     memberStatus = DEFAULT_DEIDENTIFIED_MEMBERS;
                 }
-                // 嘗試向後端同步最新內頁資料 (帶入識別資訊 / 相容憑證)
-                syncPortalDataSilently(CURRENT_USER);
+                fetchPortalData(CURRENT_USER);
             }
 
             document.getElementById("login-overlay").style.display = "none";
@@ -2497,18 +2517,15 @@
             renderRoleUI(CURRENT_USER_ROLE, CURRENT_USER);
         }
 
-        function syncPortalDataSilently(userObj) {
+        // 統一資料同步 (action: 'read'，帶入 loginId 與 email，不再傳送 password)
+        function fetchPortalData(userObj = CURRENT_USER) {
+            if (!userObj) return Promise.resolve();
             const payload = {
                 action: "read",
-                identifier: (userObj && (userObj.loginId || userObj.email)) || "",
-                loginId: (userObj && userObj.loginId) || "",
-                email: (userObj && userObj.email) || "",
-                role: (userObj && userObj.role) || "",
-                token: (userObj && userObj.token) || "",
-                pinHash: CURRENT_USER_PIN_HASH || "",
-                password: CURRENT_USER_PASS || undefined
+                loginId: userObj.loginId || "",
+                email: userObj.email || ""
             };
-            fetch(API_URL, {
+            return fetch(API_URL, {
                 method: "POST",
                 body: JSON.stringify(payload)
             })
@@ -2517,38 +2534,14 @@
                 if ((res.status === "success" || res.success === true) && res.data) {
                     populatePortalData(res.data);
                     renderRoleUI(CURRENT_USER_ROLE, CURRENT_USER);
-                } else if (!appData || appData.length === 0) {
-                    const container = document.getElementById("cardContainer");
-                    if (container && container.style.display !== "none" && container.children.length === 0) {
-                        container.innerHTML = `<div style="grid-column:1/-1; background:#FFFDF0; border:1px dashed #DCD8CE; border-radius:8px; padding:16px; color:#6B7871; font-size:0.88rem;">ℹ️ 尚無可顯示的卡片資料（後端 <code>read</code> 端點回傳：${res.message || '未提供資料'}）。</div>`;
-                    }
                 }
             })
-            .catch(() => {});
+            .catch((err) => {
+                console.error("背景同步錯誤", err);
+            });
         }
 
-        function applyServerSessionData(res, isLogin, rememberMode = false, fallbackUser = null) {
-            const rawRole = (res.user && res.user.role) || res.role || "Admin";
-            const normalizedRole = normalizeRole(rawRole);
-            const userObj = res.user || fallbackUser || {
-                loginId: CURRENT_USER_IDENTIFIER || "",
-                email: "",
-                name: getRoleDisplayTitle(normalizedRole),
-                role: rawRole,
-                expiresAt: null
-            };
-            if (res.sessionToken) {
-                CURRENT_USER_PASS = res.sessionToken;
-            }
-            if (isLogin) {
-                enterWorkspaceWithUser(userObj, res.data || null, rememberMode, false);
-            } else {
-                if (res.data) populatePortalData(res.data);
-                renderRoleUI(normalizedRole, userObj);
-            }
-        }
-
-        // 動作 1：【快速登入】 (action: 'login', identifier, pinHash) + 舊版共用密碼相容
+        // 動作 1：【快速登入】 (action: 'login', identifier, pinHash)
         async function checkPassword() {
             if (isAuthRequestPending) return;
 
@@ -2563,8 +2556,14 @@
             const passVal = passInput ? passInput.value.trim() : "";
             const rememberChecked = !!(document.getElementById("remember-device") && document.getElementById("remember-device").checked);
 
+            if (!identifier) {
+                showLoginError("請輸入人事號或註冊信箱");
+                if (idInput) idInput.focus();
+                return;
+            }
             if (!passVal) {
-                showLoginError("請輸入 PIN 碼或通行密碼");
+                showLoginError("請輸入 PIN 碼 / 密碼");
+                if (passInput) passInput.focus();
                 return;
             }
 
@@ -2578,16 +2577,8 @@
             CURRENT_USER_IDENTIFIER = identifier;
 
             try {
-                // 若未填寫人事號 / 信箱，走舊版共用密碼通道確保現有同仁相容通行
-                if (!identifier) {
-                    CURRENT_USER_PASS = passVal;
-                    await loadDataCloud(true, rememberChecked);
-                    return;
-                }
-
                 // 使用 Web Crypto API SHA-256 轉為 64 字元小寫十六進位 pinHash，絕不傳送明文
                 const pinHash = await sha256Hex(passVal);
-                CURRENT_USER_PIN_HASH = pinHash;
 
                 const response = await fetch(API_URL, {
                     method: "POST",
@@ -2603,7 +2594,6 @@
                 if (res.success === true && res.user) {
                     enterWorkspaceWithUser(res.user, res.data || null, rememberChecked, false);
                 } else {
-                    CURRENT_USER_PIN_HASH = "";
                     showLoginError(res.message || "帳號或 PIN 碼錯誤，請確認後重試");
                 }
             } catch (err) {
@@ -2731,8 +2721,7 @@
                 }
 
                 if (res.success === true || res.status === "Active") {
-                    // 科內預填白名單認領成功 / 實習生開通成功：直接執行登入進站流程
-                    CURRENT_USER_PIN_HASH = computedPinHash;
+                    // 科內預填白名單認領成功 / 實習生開通成功：直接以 res.data 登入進站
                     const activatedUser = res.user || {
                         loginId: payload.loginId || "",
                         email: payload.email,
@@ -2805,18 +2794,16 @@
         // 登出 / 切換身分：務必清除 sessionStorage 與 localStorage 登入紀錄
         function logout() {
             CURRENT_USER = null;
-            CURRENT_USER_PASS = "";
             CURRENT_USER_ROLE = "";
             CURRENT_USER_IDENTIFIER = "";
-            CURRENT_USER_PIN_HASH = "";
             kbBadgeLoadedOnce = false;
             appData = [];
             memberStatus = [];
+            portalPermissions = { showDashboard: "FALSE", showMarquee: "FALSE", canWrite: "NONE" };
 
             try {
                 sessionStorage.removeItem(SESSION_USER_KEY);
                 sessionStorage.removeItem(SESSION_DATA_CACHE_KEY);
-                sessionStorage.removeItem("ot_logged_in_pass");
             } catch (e) {}
 
             try {
@@ -2846,48 +2833,16 @@
         }
 
         /* ========================================================
-           雲端資料讀取與寫入 (GAS doPost API)
+           雲端資料寫入 (GAS doPost API，使用白名單識別欄位 loginId / email，不傳 password)
            ======================================================== */
-        function loadDataCloud(isLogin = false, remember30Days = false) {
-            return fetch(API_URL, {
-                method: "POST",
-                body: JSON.stringify({
-                    action: "read",
-                    password: CURRENT_USER_PASS
-                })
-            })
-            .then(res => res.json())
-            .then(res => {
-                console.log("🔥 伺服器回傳資料：", res);
-                if (res.status === 'success' || res.success === true) {
-                    applyServerSessionData(res, isLogin, remember30Days);
-                } else {
-                    if (isLogin) {
-                        showLoginError(res.message || "密碼錯誤，無權限存取");
-                    }
-                }
-            })
-            .catch(err => {
-                console.error("連線錯誤", err);
-                if (isLogin) {
-                    showLoginError("網路連線錯誤，請稍後再試");
-                }
-            })
-            .finally(() => {
-                const btn = document.getElementById("loginSubmitBtn");
-                if (btn) {
-                    btn.innerText = "進入工作站 →";
-                    btn.disabled = false;
-                }
-            });
-        }
-
         function sendToCloud(type, dataObj) {
+            if (getEffectivePermissions(CURRENT_USER_ROLE).canWrite !== "ALL") {
+                return Promise.reject(new Error("目前為唯讀檢視模式，無寫入權限"));
+            }
             const payload = {
                 action: "write",
-                password: CURRENT_USER_PASS,
-                identifier: (CURRENT_USER && (CURRENT_USER.loginId || CURRENT_USER.email)) || "",
-                pinHash: CURRENT_USER_PIN_HASH || "",
+                loginId: (CURRENT_USER && CURRENT_USER.loginId) || "",
+                email: (CURRENT_USER && CURRENT_USER.email) || "",
                 type: type,
                 data: dataObj
             };
@@ -2918,10 +2873,13 @@
         }
 
         /* ========================================================
-           依後端回傳的 role 動態渲染專屬畫面 (不分大小寫比對：Admin / Therapist / Intern / Guest / Nurse)
+           依後端回傳的 role 與 res.data.permissions 動態控制內頁顯示與編輯權限
            ======================================================== */
         function renderRoleUI(rawRole, userObj = CURRENT_USER) {
             const role = normalizeRole(rawRole);
+            const perms = getEffectivePermissions(role);
+            const canWriteAll = (perms.canWrite === "ALL");
+
             const roleTag = document.getElementById("user-role-tag");
             const roleName = document.getElementById("role-name");
             const roleIcon = document.getElementById("role-icon");
@@ -2933,6 +2891,7 @@
             const fabBtn = document.getElementById("fabAddBtn");
             const searchSection = document.getElementById("search-section");
             const nurseGuideBar = document.getElementById("nurse-guide-bar");
+            const marqueeBar = document.getElementById("marquee-bar");
 
             // 日期與名言
             const today = new Date();
@@ -2940,104 +2899,89 @@
             const quoteEl = document.getElementById('daily-quote');
             if (quoteEl) quoteEl.innerText = `${dateStr} — ${todayQuoteFromServer}`;
 
-            // 重設 Role 標籤樣式
+            // 重設 Role 標籤樣式與名稱顯示
             if (roleTag) roleTag.className = "user-role-badge role-" + role;
             const userDisplayName = (userObj && userObj.name) ? userObj.name.trim() : "";
             const rawRoleLabel = (userObj && userObj.role) ? userObj.role : rawRole;
 
-            // 暫時隱藏日間成員即時動態看板 (全角色統一不顯示)
-            if (memberBoardSection) memberBoardSection.style.display = "none";
-
-            if (role === 'admin' || role === 'therapist') {
-                if (roleName) roleName.innerText = userDisplayName ? `${userDisplayName} (${rawRoleLabel || (role === 'admin' ? 'Admin' : 'Therapist')})` : (role === 'admin' ? "職能治療師 (Admin)" : "臨床治療師 (Therapist)");
-                if (roleIcon) roleIcon.innerText = role === 'admin' ? "👨‍⚕️" : "🩺";
+            if (role === 'admin') {
+                if (roleName) roleName.innerText = userDisplayName ? `${userDisplayName} (${rawRoleLabel || 'Admin'})` : "職能治療師 (Admin)";
+                if (roleIcon) roleIcon.innerText = "👨‍⚕️";
                 if (appMainTitle) appMainTitle.innerText = "精神醫學部職能治療入口網";
-
-                if (nurseGuideBar) nurseGuideBar.style.display = "none";
-                if (searchSection) searchSection.style.display = "block";
-                if (dashboardSection) dashboardSection.style.display = "block";
-                if (toolsSection) toolsSection.style.display = "block";
-                if (cardContainer) cardContainer.style.display = "grid";
-                if (fabBtn) fabBtn.style.display = "flex";
-
-                renderDashboard(role);
-                renderMemberBoard(role);
-                renderToolsSection(role);
-                renderCards(role);
-                updateMarqueeUI();
-
+            } else if (role === 'therapist') {
+                if (roleName) roleName.innerText = userDisplayName ? `${userDisplayName} (${rawRoleLabel || 'Therapist'})` : "臨床治療師 (Therapist)";
+                if (roleIcon) roleIcon.innerText = "🩺";
+                if (appMainTitle) appMainTitle.innerText = "精神醫學部職能治療入口網";
             } else if (role === 'nurse') {
-                if (roleName) roleName.innerText = userDisplayName ? `${userDisplayName} (Nurse)` : "日間護理人員 (Nurse)";
+                if (roleName) roleName.innerText = userDisplayName ? `${userDisplayName} (${rawRoleLabel || 'Nurse'})` : "日間護理人員 (Nurse)";
                 if (roleIcon) roleIcon.innerText = "👩‍⚕️";
                 if (appMainTitle) appMainTitle.innerText = "日間照護護理動態管理站";
-
-                if (nurseGuideBar) nurseGuideBar.style.display = "none";
-                if (searchSection) searchSection.style.display = "none";
-                if (toolsSection) toolsSection.style.display = "none";
-                if (cardContainer) cardContainer.style.display = "none";
-                if (fabBtn) fabBtn.style.display = "none";
-                if (dashboardSection) dashboardSection.style.display = "block";
-
-                renderDashboard(role);
-                renderMemberBoard(role);
-                updateMarqueeUI();
-
             } else if (role === 'intern') {
                 if (roleName) roleName.innerText = userDisplayName ? `${userDisplayName} (${rawRoleLabel || 'Intern'})` : "實習學生 (Intern)";
                 if (roleIcon) roleIcon.innerText = "🎓";
                 if (appMainTitle) appMainTitle.innerText = "職能治療實習教學指引網";
-
-                if (nurseGuideBar) nurseGuideBar.style.display = "none";
-                if (dashboardSection) dashboardSection.style.display = "none";
-                if (searchSection) searchSection.style.display = "block";
-                if (toolsSection) toolsSection.style.display = "block";
-                if (cardContainer) cardContainer.style.display = "grid";
-                if (fabBtn) fabBtn.style.display = "none";
-
-                renderToolsSection(role);
-                renderCards(role);
-                updateMarqueeUI();
-
             } else {
-                // Guest（跨科協作人員）：顯示日間占床數與非敏感公開卡片
                 if (roleName) roleName.innerText = userDisplayName ? `${userDisplayName} (${rawRoleLabel || 'Guest'})` : "跨科協作人員 (Guest)";
                 if (roleIcon) roleIcon.innerText = "🤝";
                 if (appMainTitle) appMainTitle.innerText = "精神醫學部職能治療跨科協作站";
+            }
 
-                if (nurseGuideBar) nurseGuideBar.style.display = "none";
+            // 暫時隱藏日間成員即時動態看板 (全角色統一不顯示)
+            if (memberBoardSection) memberBoardSection.style.display = "none";
+            if (nurseGuideBar) nurseGuideBar.style.display = "none";
+
+            // 1. 依據 permissions.showDashboard 控制「即時數據儀表板」
+            if (perms.showDashboard === "FALSE") {
+                if (dashboardSection) dashboardSection.style.display = "none";
+            } else {
                 if (dashboardSection) dashboardSection.style.display = "block";
-                if (searchSection) searchSection.style.display = "block";
-                if (toolsSection) toolsSection.style.display = "none";
-                if (cardContainer) cardContainer.style.display = "grid";
-                if (fabBtn) fabBtn.style.display = "none";
+                renderDashboard(role, perms);
+            }
 
-                renderDashboard(role);
-                renderMemberBoard(role);
-                renderCards(role);
-                updateMarqueeUI();
+            // 2. 依據 permissions.showMarquee 控制「緊急公告跑馬燈」
+            if (perms.showMarquee === "FALSE") {
+                if (marqueeBar) marqueeBar.style.display = "none";
+            } else {
+                updateMarqueeUI(perms);
+            }
+
+            // 3. 依據 permissions.canWrite 控制新增浮動按鈕與寫入權限
+            if (fabBtn) fabBtn.style.display = canWriteAll ? "flex" : "none";
+
+            // 4. 搜尋列、雙欄核心工具卡與風琴卡片區（Nurse 若無公用卡片則由後端決定）
+            if (role === 'nurse') {
+                if (searchSection) searchSection.style.display = "none";
+                if (toolsSection) toolsSection.style.display = "none";
+                if (cardContainer) cardContainer.style.display = "none";
+            } else {
+                if (searchSection) searchSection.style.display = "block";
+                if (toolsSection) toolsSection.style.display = "block";
+                if (cardContainer) cardContainer.style.display = "grid";
+                renderToolsSection(role);
+                renderCards(role, perms);
             }
         }
 
         /* ========================================================
-           即時數據儀表板渲染
+           即時數據儀表板渲染 (依據 permissions.showDashboard 顯示)
            ======================================================== */
-        function renderDashboard(rawRole) {
+        function renderDashboard(rawRole, perms = getEffectivePermissions(rawRole)) {
             const role = normalizeRole(rawRole);
             const grid = document.getElementById("metricsGrid");
             if (!grid) return;
             grid.innerHTML = "";
 
-            // 正確獲取日間在院人數與占床率 (直接取用官方數據，避免被活動名單誤覆蓋)
+            if (perms.showDashboard === "FALSE") return;
+
+            // 正確獲取日間在院人數與占床率
             const currentInHospital = (dayCareBeds && dayCareBeds.occupied !== undefined) ? dayCareBeds.occupied : 39;
             const totalBeds = (dayCareBeds && dayCareBeds.total !== undefined) ? dayCareBeds.total : 50;
             const occupancyRate = (dayCareBeds && dayCareBeds.rate) ? dayCareBeds.rate : (((currentInHospital / totalBeds) * 100).toFixed(1) + "%");
-            const emptyBeds = (dayCareBeds && dayCareBeds.empty !== undefined) ? dayCareBeds.empty : Math.max(0, totalBeds - currentInHospital);
 
-            // 當前打開月份
             const today = new Date();
             const currentMonthName = `${today.getMonth() + 1}月`;
 
-            // 1. 日間照護占床率卡片 (admin & nurse 都能看)
+            // 1. 日間照護占床率卡片 (TRUE 與 BEDS_ONLY 皆顯示)
             const bedCard = document.createElement("div");
             bedCard.className = "metric-card";
             bedCard.innerHTML = `
@@ -3058,8 +3002,8 @@
             `;
             grid.appendChild(bedCard);
 
-            // 若為 admin 或 therapist，額外渲染「團體出席率」與「OMS-15 去汙名化問卷」
-            if (role === 'admin' || role === 'therapist') {
+            // 若為 TRUE (Admin & Therapist)，額外渲染「團體出席率」與「OMS-15 去汙名化問卷」；BEDS_ONLY 只顯示第一張卡片
+            if (perms.showDashboard === "TRUE") {
                 // 2. 團體出席率
                 const groupCard = document.createElement("div");
                 groupCard.className = "metric-card";
@@ -3277,10 +3221,11 @@
         }
 
         /* ========================================================
-           原有卡片渲染與功能 (依角色過濾，不分大小寫)
+           原有卡片渲染與功能 (依後端回傳 res.data.appData 與 permissions.canWrite 渲染)
            ======================================================== */
-        function renderCards(rawRole) {
+        function renderCards(rawRole, perms = getEffectivePermissions(rawRole)) {
             const role = normalizeRole(rawRole);
+            const canWrite = (perms.canWrite === "ALL");
             const container = document.getElementById('cardContainer');
             if (!container) return;
             container.innerHTML = '';
@@ -3289,15 +3234,8 @@
                 document.getElementById('leave-display-text').innerText = rosterData.leave || "無";
             }
 
-            // 實習生與跨科訪客過濾掉行政敏感卡片
-            let filteredCards = appData;
-            if (role === 'intern' || role === 'guest') {
-                filteredCards = appData.filter(card => {
-                    const id = (card.id || "").toLowerCase();
-                    const title = (card.title || "");
-                    return id !== 'administrative' && !title.includes("行政");
-                });
-            }
+            // 正常渲染後端 res.data.appData 回傳的風琴卡片列表
+            const filteredCards = Array.isArray(appData) ? appData : [];
 
             filteredCards.forEach(card => {
                 const cardDiv = document.createElement('div');
@@ -3308,22 +3246,29 @@
                 let contentHtml = '';
 
                 if (card.specialContent === 'room-ui') {
-                    contentHtml = generateRoomUI();
+                    contentHtml = generateRoomUI(canWrite);
                 } else if (card.specialContent === 'calendar-ui') {
+                    const calNoteField = canWrite
+                        ? `<label class="input-label">📝 公告備註</label><textarea class="remark-area" onchange="saveCal(this.value)" onclick="event.stopPropagation()">${calendarNote}</textarea>`
+                        : (calendarNote ? `<label class="input-label">📝 公告備註</label><textarea class="remark-area" readonly onclick="event.stopPropagation()">${calendarNote}</textarea>` : '');
                     contentHtml = `
                         <div style="background:#FFF9C4; padding:15px; border-radius:4px; margin-bottom:15px; border-left: 5px solid #FBC02D;">
                             <strong style="color:#AF601A; display:block; margin-bottom:8px; border-bottom:1px solid rgba(0,0,0,0.1); padding-bottom:5px;">🔥 行事曆重點</strong>
                             <div style="font-size:0.95rem; line-height:1.6; color:#444;">${calendarEventsFromServer}</div>
                         </div>
-                        <label class="input-label">📝 公告備註</label>
-                        <textarea class="remark-area" onchange="saveCal(this.value)" onclick="event.stopPropagation()">${calendarNote}</textarea>
+                        ${calNoteField}
                         <a href="https://calendar.google.com/calendar/embed?src=chimeiotr%40gmail.com&ctz=Asia%2FTaipei" target="_blank" class="btn" style="border-left:4px solid var(--twilight-blue); margin-top:10px;"><div>查看完整月曆</div></a>`;
                 } else if (card.specialContent === 'roster-ui') {
+                    const leaveField = canWrite
+                        ? `<label class="input-label">🚑 今日請假</label><input type="text" class="modal-input" value="${rosterData.leave || ''}" oninput="rosterData.leave=this.value; saveRoster();" onclick="event.stopPropagation()">`
+                        : `<div style="padding:10px; background:#f4f4f4; border-radius:6px; margin-bottom:10px; font-size:0.9rem; color:#444;"><strong>🚑 今日請假：</strong>${rosterData.leave || '無'}</div>`;
+                    const remarkField = canWrite
+                        ? `<textarea class="remark-area" onchange="rosterData.remark=this.value; saveRoster()" onclick="event.stopPropagation()">${rosterData.remark || ''}</textarea>`
+                        : (rosterData.remark ? `<textarea class="remark-area" readonly onclick="event.stopPropagation()">${rosterData.remark}</textarea>` : '');
                     contentHtml = `
-                        <label class="input-label">🚑 今日請假</label>
-                        <input type="text" class="modal-input" value="${rosterData.leave || ''}" oninput="rosterData.leave=this.value; saveRoster();" onclick="event.stopPropagation()">
+                        ${leaveField}
                         <div class="btn" onclick="event.stopPropagation(); document.getElementById('roster-modal').style.display='flex'"><div>本月排班表</div></div>
-                        <textarea class="remark-area" onchange="rosterData.remark=this.value; saveRoster()" onclick="event.stopPropagation()">${rosterData.remark || ''}</textarea>`;
+                        ${remarkField}`;
                 }
 
                 if (card.links) { 
@@ -3333,20 +3278,29 @@
                         } else if (link.url === '#memo') {
                             const memoKey = card.id + '_memo_' + idx; 
                             const memoValue = memoData[memoKey] || ""; 
-                            contentHtml += `
-                                <div class="memo-block" onclick="event.stopPropagation()">
-                                    <label class="memo-title">✍️ ${link.name}</label>
-                                    <textarea class="memo-input" placeholder="${link.desc || ''}" onchange="saveMemo('${memoKey}', this.value)">${memoValue}</textarea>
-                                </div>
-                            `;
+                            if (canWrite) {
+                                contentHtml += `
+                                    <div class="memo-block" onclick="event.stopPropagation()">
+                                        <label class="memo-title">✍️ ${link.name}</label>
+                                        <textarea class="memo-input" placeholder="${link.desc || ''}" onchange="saveMemo('${memoKey}', this.value)">${memoValue}</textarea>
+                                    </div>
+                                `;
+                            } else {
+                                contentHtml += `
+                                    <div class="memo-block" onclick="event.stopPropagation()">
+                                        <label class="memo-title">📝 ${link.name}</label>
+                                        <textarea class="memo-input" readonly placeholder="目前為唯讀檢視模式">${memoValue}</textarea>
+                                    </div>
+                                `;
+                            }
                         } else {
                             contentHtml += `<a href="${link.url}" target="_blank" class="btn"><div>${link.name}<small>${link.desc || ''}</small></div><span class="badge">GO</span></a>`; 
                         }
                     }); 
                 }
                 
-                // 僅 admin / therapist 治療師能看到卡片內快速新增按鈕
-                if (card.allowAdd && (role === 'admin' || role === 'therapist')) { 
+                // 僅當 permissions.canWrite === 'ALL' 時顯示「+ 新增內容」按鈕
+                if (card.allowAdd && canWrite) { 
                     contentHtml += `<div class="inline-add-btn" onclick="event.stopPropagation(); openAddModal('${card.id}')">+ 新增內容</div>`; 
                 }
 
@@ -3357,11 +3311,13 @@
             updateUnusedDisplay();
         }
 
-        function generateRoomUI() {
+        function generateRoomUI(canWrite = true) {
             const mkSel = (roomKey, dayIdx, timeKey) => {
                 let currentVal = (roomData[roomKey] && roomData[roomKey][dayIdx]) ? roomData[roomKey][dayIdx][timeKey] : "空缺";
                 let opts = roomOptions.map(o => `<option value="${o}" ${o===currentVal?'selected':''}>${o}</option>`).join('');
-                return `<select class="schedule-select" onchange="updateRoomData('${roomKey}', ${dayIdx}, '${timeKey}', this.value)">${opts}</select>`;
+                return canWrite
+                    ? `<select class="schedule-select" onchange="updateRoomData('${roomKey}', ${dayIdx}, '${timeKey}', this.value)">${opts}</select>`
+                    : `<select class="schedule-select" disabled>${opts}</select>`;
             };
             const mkRows = (roomKey) => {
                 let amRow = `<div class="schedule-label">上午</div>`, pmRow = `<div class="schedule-label">下午</div>`;
@@ -3369,7 +3325,10 @@
                 return amRow + pmRow;
             };
             const headerRow = `<div></div>` + days.map(d => `<div class="schedule-header">${d}</div>`).join('');
-            return `<div class="unused-display-area" id="unused-list-display">計算中...</div><div class="room-section" onclick="event.stopPropagation()"><h3>🩺 評估室</h3><div class="schedule-grid">${headerRow}${mkRows('assess')}</div></div><div class="room-section" onclick="event.stopPropagation()"><h3>🏋️ 活動室 II</h3><div class="schedule-grid">${headerRow}${mkRows('room2')}</div></div><label class="input-label">📝 空間備註</label><textarea class="remark-area" onchange="roomData.remark=this.value; saveRoom()" onclick="event.stopPropagation()">${roomData.remark || ''}</textarea>`;
+            const remarkBlock = canWrite
+                ? `<label class="input-label">📝 空間備註</label><textarea class="remark-area" onchange="roomData.remark=this.value; saveRoom()" onclick="event.stopPropagation()">${roomData.remark || ''}</textarea>`
+                : (roomData.remark ? `<label class="input-label">📝 空間備註</label><textarea class="remark-area" readonly onclick="event.stopPropagation()">${roomData.remark}</textarea>` : '');
+            return `<div class="unused-display-area" id="unused-list-display">計算中...</div><div class="room-section" onclick="event.stopPropagation()"><h3>🩺 評估室</h3><div class="schedule-grid">${headerRow}${mkRows('assess')}</div></div><div class="room-section" onclick="event.stopPropagation()"><h3>🏋️ 活動室 II</h3><div class="schedule-grid">${headerRow}${mkRows('room2')}</div></div>${remarkBlock}`;
         }
 
         window.updateRoomData = function(roomKey, dayIdx, timeKey, value) {
@@ -3404,22 +3363,35 @@
         function saveRoster() { sendToCloud('roster', rosterData); }
         function saveMemo(id, val) { memoData[id] = val; sendToCloud('memo', memoData); }
         
-        function updateMarqueeUI() {
+        function updateMarqueeUI(perms = getEffectivePermissions(CURRENT_USER_ROLE)) {
             const marqueeBar = document.getElementById('marquee-bar');
             const marqueeTextDiv = document.getElementById('marquee-text');
             if (!marqueeBar) return;
 
+            if (perms.showMarquee === "FALSE") {
+                marqueeBar.style.display = 'none';
+                return;
+            }
+
+            const canWrite = (perms.canWrite === "ALL");
             marqueeBar.style.display = 'block';
+            marqueeBar.style.cursor = canWrite ? 'pointer' : 'default';
+
             if (marqueeText && marqueeText.trim() !== "") {
                 marqueeTextDiv.innerText = "📢 " + marqueeText;
                 marqueeBar.style.background = "#FFEBEE";
                 marqueeBar.style.color = "#C62828";
                 marqueeBar.style.border = "1px solid #FFCDD2";
-            } else {
+            } else if (canWrite) {
                 marqueeTextDiv.innerText = "📢 (點擊此處可編輯緊急公告)";
                 marqueeBar.style.background = "#F5F5F5";
                 marqueeBar.style.color = "#AAA";
                 marqueeBar.style.border = "1px dashed #CCC";
+            } else {
+                marqueeTextDiv.innerText = "📢 尚無緊急公告";
+                marqueeBar.style.background = "#F5F5F5";
+                marqueeBar.style.color = "#888";
+                marqueeBar.style.border = "1px solid #E5E5E5";
             }
         }
 
@@ -3430,9 +3402,8 @@
         }
 
         window.editMarquee = function() {
-            const role = normalizeRole(CURRENT_USER_ROLE);
-            if (role !== 'admin' && role !== 'therapist') {
-                showToast("只有職能治療師 (Admin / Therapist) 可修改緊急公告");
+            const perms = getEffectivePermissions(CURRENT_USER_ROLE);
+            if (perms.canWrite !== "ALL") {
                 return;
             }
             const newText = prompt("請輸入緊急公告內容 (留空則隱藏)：", marqueeText);
@@ -3494,22 +3465,21 @@
                 method: "POST", 
                 body: JSON.stringify({
                     action: "write",
-                    password: CURRENT_USER_PASS,
-                    identifier: (CURRENT_USER && (CURRENT_USER.loginId || CURRENT_USER.email)) || "",
-                    pinHash: CURRENT_USER_PIN_HASH || "",
+                    loginId: (CURRENT_USER && CURRENT_USER.loginId) || "",
+                    email: (CURRENT_USER && CURRENT_USER.email) || "",
                     type: "addLink",
                     data: newLinkData
                 })
             })
             .then(res => res.json())
             .then(res => {
-                if(res.status === 'success') {
+                if (res.status === 'success' || res.success === true) {
                     showToast("✅ 成功新增連結內容！");
                     closeAddModal(); 
                     document.getElementById('new-link-name').value = '';
                     document.getElementById('new-link-url').value = '';
                     document.getElementById('new-link-desc').value = '';
-                    loadDataCloud(); 
+                    fetchPortalData(CURRENT_USER); 
                 } else { 
                     alert("新增失敗：" + (res.message || "未知錯誤")); 
                 }
