@@ -1266,19 +1266,35 @@
         .card[data-type="calendar"] .card-header { background-color: var(--twilight-blue); }
         .card[data-type="room"] .card-header { background-color: var(--brick-red); }
 
-        /* 精神科＆高齡實證知識庫 單一入口卡片 */
+        /* 臨床 / 教學雙欄大卡片快捷工具區 */
+        .tools-dual-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+        @media (max-width: 720px) {
+            .tools-dual-grid {
+                grid-template-columns: 1fr;
+            }
+        }
         .kb-portal-card {
-            display: block;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 122px;
             text-decoration: none;
             background: #FDFBF7;
             border: 2px solid var(--forest-green);
             border-left: 6px solid #4A9B9B;
             border-radius: var(--radius);
             box-shadow: var(--shadow-retro);
-            padding: 16px 20px;
-            margin-bottom: 18px;
+            padding: 20px 22px;
+            margin-bottom: 0;
             transition: transform 0.2s, box-shadow 0.2s;
             color: inherit;
+        }
+        .kb-portal-card.ebp-card {
+            border-left-color: var(--twilight-blue);
         }
         .kb-portal-card:hover {
             transform: translate(-2px, -2px);
@@ -1290,11 +1306,11 @@
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            margin-bottom: 6px;
+            margin-bottom: 8px;
         }
         .kb-portal-title {
             font-family: 'Noto Serif TC', serif;
-            font-size: 1.12rem;
+            font-size: 1.18rem;
             font-weight: 700;
             color: var(--forest-green);
         }
@@ -1310,10 +1326,28 @@
             color: #2F6F6F;
             border: 1px solid rgba(74, 155, 155, 0.4);
         }
+        .kb-micro-badge.ebp-badge {
+            background: #E5EEF0;
+            color: #3B6673;
+            border-color: rgba(74, 108, 140, 0.35);
+        }
         .kb-portal-subtitle {
             margin: 0;
             font-size: 0.92rem;
             color: #556662;
+            line-height: 1.5;
+        }
+        .kb-portal-action {
+            margin-top: 14px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--forest-green);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+        .kb-portal-card.ebp-card .kb-portal-action {
+            color: var(--twilight-blue);
         }
         .card[data-type="custom"] .card-header { background-color: #8D6E63; }
 
@@ -1698,9 +1732,9 @@
         </div>
 
         <!-- ========================================================
-             4. 日間成員即時動態看板 (admin & nurse 專屬，去識別化代號)
+             4. 暫時隱藏日間成員即時動態看板 (保留防呆 DOM 避免報錯)
              ======================================================== -->
-        <div id="member-board-section" class="member-board" style="display:none;">
+        <div id="member-board-section" class="member-board" style="display:none !important;">
             <div class="member-board-header">
                 <div style="display:flex; align-items:center; gap:10px;">
                     <h3 style="margin:0; font-family:'Noto Serif TC',serif; color:var(--forest-green); font-size:1.2rem;">
@@ -1721,188 +1755,38 @@
         </div>
 
         <!-- ========================================================
-             5. 臨床 / 教學 / 督導 快捷工具區 (admin & intern)
+             5. 臨床 / 教學 / 行政 快捷工具區 (精簡為雙欄核心入口大卡片)
              ======================================================== -->
         <div id="tools-section" class="tools-section" style="display:none;">
             <div class="section-title-bar">
                 <h2 id="tools-main-title">🎯 臨床 / 教學 / 行政 快捷工具區</h2>
-                <span class="section-subtitle">實證臨床指引與企劃書檢核輔助</span>
-            </div>
-            <div class="tools-nav">
-                <button class="tools-tab-btn active" id="tab-btn-checklist" onclick="switchToolsTab('checklist')">🚦 企劃書紅綠燈檢核</button>
-                <button class="tools-tab-btn" id="tab-btn-pico" onclick="switchToolsTab('pico')">📑 期刊 PICO 拆解架構</button>
-                <button class="tools-tab-btn" id="tab-btn-assess" onclick="switchToolsTab('assess')">🩺 評估工具教學指引 (褚氏/MOHOST/ROAS/MOSES)</button>
-                <button class="tools-tab-btn" id="tab-btn-ebp" onclick="window.open('./ebp/index.html', '_blank', 'noopener,noreferrer')">🎓 實證醫學 (EBP) 自助導航與前後測系統</button>
+                <span class="section-subtitle">臨床實證知識庫與線上訓練核心平台</span>
             </div>
 
-            <!-- 單一入口卡片：精神科＆高齡實證知識庫（輕量連動） -->
-            <a href="https://lyfeng40.github.io/psych-ot-database/" target="_blank" rel="noopener noreferrer" class="kb-portal-card" id="psych-ot-kb-card">
-                <div class="kb-portal-card-top">
-                    <span class="kb-portal-title">📚 精神科＆高齡實證知識庫</span>
-                    <span class="kb-micro-badge" id="kb-update-badge">更新：同步中…</span>
-                </div>
-                <p class="kb-portal-subtitle">DSM-5 臨床評讀・長照 3.0 政策・家屬衛教庫</p>
-            </a>
-
-            <!-- 子分頁 1：企劃書紅綠燈檢核 -->
-            <div id="tool-tab-checklist" class="tools-tab-content active">
-                <div class="checklist-container">
-                    <div class="check-items-list">
-                        <div class="check-item" data-idx="0">
-                            <div class="check-item-info">
-                                <h4>1. 團體職能目標與 SMART 原則</h4>
-                                <p>目標具體具可行性，針對精神科個案生活功能、社交技巧或情緒調適設定可衡量指標。</p>
-                            </div>
-                            <div class="check-options">
-                                <button class="check-btn btn-pass selected" onclick="setCheckItem(0, 'pass')">通過</button>
-                                <button class="check-btn btn-warn" onclick="setCheckItem(0, 'warn')">待補強</button>
-                                <button class="check-btn btn-fail" onclick="setCheckItem(0, 'fail')">缺失</button>
-                            </div>
+            <div class="tools-dual-grid">
+                <!-- 核心卡片 1：精神科職能治療知識庫 -->
+                <a href="https://lyfeng40.github.io/psych-ot-database/" target="_blank" rel="noopener noreferrer" class="kb-portal-card" id="psych-ot-kb-card">
+                    <div>
+                        <div class="kb-portal-card-top">
+                            <span class="kb-portal-title">📚 精神科職能治療知識庫</span>
+                            <span class="kb-micro-badge" id="kb-update-badge">更新：同步中…</span>
                         </div>
-
-                        <div class="check-item" data-idx="1">
-                            <div class="check-item-info">
-                                <h4>2. 職能活動分析與分級 (Grading & Adaptation)</h4>
-                                <p>具備動作/認知/社交難度分級，依成員當日精神狀態提供簡化或深化調整策略。</p>
-                            </div>
-                            <div class="check-options">
-                                <button class="check-btn btn-pass selected" onclick="setCheckItem(1, 'pass')">通過</button>
-                                <button class="check-btn btn-warn" onclick="setCheckItem(1, 'warn')">待補強</button>
-                                <button class="check-btn btn-fail" onclick="setCheckItem(1, 'fail')">缺失</button>
-                            </div>
-                        </div>
-
-                        <div class="check-item" data-idx="2">
-                            <div class="check-item-info">
-                                <h4>3. 場地環境與安全急症預防SOP</h4>
-                                <p>銳器/耗材安全管理、走失與跌倒防範、暴力激躁或癲癇突發因應應變流程明確。</p>
-                            </div>
-                            <div class="check-options">
-                                <button class="check-btn btn-pass selected" onclick="setCheckItem(2, 'pass')">通過</button>
-                                <button class="check-btn btn-warn" onclick="setCheckItem(2, 'warn')">待補強</button>
-                                <button class="check-btn btn-fail" onclick="setCheckItem(2, 'fail')">缺失</button>
-                            </div>
-                        </div>
-
-                        <div class="check-item" data-idx="3">
-                            <div class="check-item-info">
-                                <h4>4. 團體動力引導與動機誘發</h4>
-                                <p>設有破冰互動、同儕正向肯定、代幣正向增強或回饋分享時間，引發內在參與動機。</p>
-                            </div>
-                            <div class="check-options">
-                                <button class="check-btn btn-pass selected" onclick="setCheckItem(3, 'pass')">通過</button>
-                                <button class="check-btn btn-warn" onclick="setCheckItem(3, 'warn')">待補強</button>
-                                <button class="check-btn btn-fail" onclick="setCheckItem(3, 'fail')">缺失</button>
-                            </div>
-                        </div>
-
-                        <div class="check-item" data-idx="4">
-                            <div class="check-item-info">
-                                <h4>5. 成效量化指標與督導反思機制</h4>
-                                <p>包含出席率追蹤、OMS-15職能表現比對、個別回饋記錄與帶領者自省欄位。</p>
-                            </div>
-                            <div class="check-options">
-                                <button class="check-btn btn-pass selected" onclick="setCheckItem(4, 'pass')">通過</button>
-                                <button class="check-btn btn-warn" onclick="setCheckItem(4, 'warn')">待補強</button>
-                                <button class="check-btn btn-fail" onclick="setCheckItem(4, 'fail')">缺失</button>
-                            </div>
-                        </div>
+                        <p class="kb-portal-subtitle">DSM-5 臨床評讀・長照 3.0 政策・家屬衛教與評估實證資料庫</p>
                     </div>
+                    <div class="kb-portal-action">前往知識庫 ↗</div>
+                </a>
 
-                    <!-- 紅綠燈判定燈箱 -->
-                    <div class="traffic-light-result-box">
-                        <div class="light-indicator-row">
-                            <div class="light-bulb red" id="light-red"></div>
-                            <div class="light-bulb yellow" id="light-yellow"></div>
-                            <div class="light-bulb green active" id="light-green"></div>
+                <!-- 核心卡片 2：實證醫學（EBP）訓練平台 -->
+                <a href="./ebp/index.html" target="_blank" rel="noopener noreferrer" class="kb-portal-card ebp-card" id="ebp-platform-card">
+                    <div>
+                        <div class="kb-portal-card-top">
+                            <span class="kb-portal-title">🎓 實證醫學（EBP）訓練平台</span>
+                            <span class="kb-micro-badge ebp-badge">訓練系統</span>
                         </div>
-                        <div class="traffic-title" id="traffic-title" style="color:#2E7D32;">🟢 綠燈：架構完整</div>
-                        <div class="traffic-desc" id="traffic-desc">企劃案核心職能要素與安全規範皆已完備，符合臨床執行水準，可直接進行！</div>
-                        <button class="modal-btn" style="width:100%;" onclick="copyChecklistResult()">📋 複製檢核結果摘要</button>
+                        <p class="kb-portal-subtitle">臨床問題 PICO 建構・實證文獻自助導航與前後測評估系統</p>
                     </div>
-                </div>
-            </div>
-
-            <!-- 子分頁 2：期刊 PICO 拆解架構 -->
-            <div id="tool-tab-pico" class="tools-tab-content">
-                <div class="pico-grid">
-                    <div class="pico-card">
-                        <div class="pico-card-letter">P</div>
-                        <h4>Patient / Problem (個案對象)</h4>
-                        <p>定義目標精神疾患特徵（例如：慢性思覺失調症、日間照護學員、社交退縮且生活動力低下者）。</p>
-                    </div>
-                    <div class="pico-card">
-                        <div class="pico-card-letter">I</div>
-                        <h4>Intervention (介入方案)</h4>
-                        <p>明確職能治療介入策略（例如：結構化超慢跑體能活動、社交技巧訓練團體、庇護性工作技能培訓）。</p>
-                    </div>
-                    <div class="pico-card">
-                        <div class="pico-card-letter">C</div>
-                        <h4>Comparison (對照組)</h4>
-                        <p>常規醫療介入或不同處方比較（例如：僅接受常規精神科藥物照護、自由休閒活動、未具結構性之活動）。</p>
-                    </div>
-                    <div class="pico-card">
-                        <div class="pico-card-letter">O</div>
-                        <h4>Outcome (預期成效)</h4>
-                        <p>量化或質性功能指標（例如：OMS-15 生活滿意度、6分鐘行走距離、出席穩定度、BPRS 精神症狀評分）。</p>
-                    </div>
-                </div>
-                <div style="background:#FFF9C4; padding:14px; border-radius:6px; border-left:4px solid #FBC02D; font-size:0.88rem; line-height:1.5;">
-                    💡 <b>臨床實證範例：</b> 在精神科日間病房學員 (P) 中，介入每週三次超慢跑結合認知體智訓練 (I)，相較於常規日間照護活動 (C)，是否能顯著提升個案之職能動機與下肢肌耐力 (O)？
-                </div>
-            </div>
-
-            <!-- 子分頁 3：評估工具教學手冊指引 -->
-            <div id="tool-tab-assess" class="tools-tab-content">
-                <div class="assess-tool-grid">
-                    <div class="assess-card chu">
-                        <div class="assess-card-header">
-                            <span class="assess-card-title">🩺 褚氏職能評估 (Chu's)</span>
-                            <span class="assess-card-badge">工作評鑑</span>
-                        </div>
-                        <div class="assess-card-body">
-                            <b>核心向度：</b>工作行為、手部動作協調、工作耐力（分鐘計時）、指令遵循度與壓力耐受性。<br>
-                            <b>臨床時機：</b>評估精神障礙者轉銜至日間病房工作坊、庇護性就業或支持性就業時之關鍵指標。<br>
-                            <b>觀察重點：</b>注意個案在重複性操作下之專注度與遇到挫折時之自我調適情緒能力。
-                        </div>
-                    </div>
-
-                    <div class="assess-card mohost">
-                        <div class="assess-card-header">
-                            <span class="assess-card-title">📊 MOHOST 篩檢量表</span>
-                            <span class="assess-card-badge">職能參與</span>
-                        </div>
-                        <div class="assess-card-body">
-                            <b>核心向度：</b>意志（動機）、習慣型態、溝通互動技能、加工製程技能、動作技能、環境支持。<br>
-                            <b>評分準則：</b>FAIR 四級評分（F: 促進 Facilitates, A: 允許 Allows, I: 抑制 Inhibits, R: 限制 Restricts）。<br>
-                            <b>臨床時機：</b>個案初進日間照護之全面性職能參與功能快篩與目標擬定。
-                        </div>
-                    </div>
-
-                    <div class="assess-card roas">
-                        <div class="assess-card-header">
-                            <span class="assess-card-title">🤝 ROAS 社交能力評估</span>
-                            <span class="assess-card-badge">人際互動</span>
-                        </div>
-                        <div class="assess-card-body">
-                            <b>核心向度：</b>主動發起對話、非語言肢體語言溝通、團體合作與分享、衝突處理與同理心。<br>
-                            <b>臨床時機：</b>日間病房團體活動分組與社交技巧訓練前後成效比較。<br>
-                            <b>觀察重點：</b>注意在無治療師直接提示下，個案與同儕的自主良性交流頻率。
-                        </div>
-                    </div>
-
-                    <div class="assess-card moses">
-                        <div class="assess-card-header">
-                            <span class="assess-card-title">📋 MOSES 病人評估量表</span>
-                            <span class="assess-card-badge">住院/日間</span>
-                        </div>
-                        <div class="assess-card-body">
-                            <b>核心向度：</b>個人定向力、日常生活自理（ADL）、人際社交互動意願、整體活動參與度。<br>
-                            <b>臨床時機：</b>精神科病房長程追蹤、功能退化警訊篩檢與每季照護進展報告。<br>
-                            <b>觀察重點：</b>聚焦於精神症狀是否直接阻礙日常基本生活職能之獨立執行。
-                        </div>
-                    </div>
-                </div>
+                    <div class="kb-portal-action">進入平台 ↗</div>
+                </a>
             </div>
         </div>
 
@@ -2166,7 +2050,8 @@
 
         // 每 30 秒自動向試算表檢查一次最新提交資料 (僅於已登入 Admin / Therapist 後啟動)
         setInterval(() => {
-            if ((CURRENT_USER_ROLE === 'admin' || CURRENT_USER_ROLE === 'therapist') && document.getElementById("oms-count")) {
+            const role = normalizeRole(CURRENT_USER_ROLE);
+            if ((role === 'admin' || role === 'therapist') && document.getElementById("oms-count")) {
                 fetchOmsSheetLive(false);
             }
         }, 30000);
@@ -2366,17 +2251,29 @@
         }
 
         /* ========================================================
-           初始化檢查：檢查 sessionStorage / localStorage，未登入則保持安全鎖
+           初始化檢查與外部跳轉 / bfcache 門禁守衛
+           無論直接輸入網址或從外部平台跳轉返回，皆優先檢查 sessionStorage / localStorage
            ======================================================== */
-        document.addEventListener("DOMContentLoaded", () => {
+        function enforceAuthGate() {
             const restored = getValidStoredSession();
             if (restored && restored.user) {
                 enterWorkspaceWithUser(restored.user, null, "keep", true);
                 return;
             }
 
-            document.getElementById("main-app").style.display = "none";
-            document.getElementById("login-overlay").style.display = "flex";
+            // 無有效登入紀錄：清除記憶體狀態，強制顯示雜誌雙欄登入遮罩
+            CURRENT_USER = null;
+            CURRENT_USER_PASS = "";
+            CURRENT_USER_ROLE = "";
+            CURRENT_USER_IDENTIFIER = "";
+            CURRENT_USER_PIN_HASH = "";
+            appData = [];
+            memberStatus = [];
+
+            const mainApp = document.getElementById("main-app");
+            const loginOverlay = document.getElementById("login-overlay");
+            if (mainApp) mainApp.style.display = "none";
+            if (loginOverlay) loginOverlay.style.display = "flex";
             switchAuthView("login", false);
 
             const idInput = document.getElementById("login-identifier");
@@ -2385,6 +2282,15 @@
                 idInput.focus();
             } else if (passInput) {
                 passInput.focus();
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", enforceAuthGate);
+
+        // 防範使用者點擊外部連結後按瀏覽器「上一頁 (bfcache)」繞過登入檢查
+        window.addEventListener("pageshow", (event) => {
+            if (event.persisted || !getValidStoredSession()) {
+                enforceAuthGate();
             }
         });
 
@@ -2598,6 +2504,7 @@
                 loginId: (userObj && userObj.loginId) || "",
                 email: (userObj && userObj.email) || "",
                 role: (userObj && userObj.role) || "",
+                token: (userObj && userObj.token) || "",
                 pinHash: CURRENT_USER_PIN_HASH || "",
                 password: CURRENT_USER_PASS || undefined
             };
@@ -2610,6 +2517,11 @@
                 if ((res.status === "success" || res.success === true) && res.data) {
                     populatePortalData(res.data);
                     renderRoleUI(CURRENT_USER_ROLE, CURRENT_USER);
+                } else if (!appData || appData.length === 0) {
+                    const container = document.getElementById("cardContainer");
+                    if (container && container.style.display !== "none" && container.children.length === 0) {
+                        container.innerHTML = `<div style="grid-column:1/-1; background:#FFFDF0; border:1px dashed #DCD8CE; border-radius:8px; padding:16px; color:#6B7871; font-size:0.88rem;">ℹ️ 尚無可顯示的卡片資料（後端 <code>read</code> 端點回傳：${res.message || '未提供資料'}）。</div>`;
+                    }
                 }
             })
             .catch(() => {});
@@ -2897,6 +2809,9 @@
             CURRENT_USER_ROLE = "";
             CURRENT_USER_IDENTIFIER = "";
             CURRENT_USER_PIN_HASH = "";
+            kbBadgeLoadedOnce = false;
+            appData = [];
+            memberStatus = [];
 
             try {
                 sessionStorage.removeItem(SESSION_USER_KEY);
@@ -3003,7 +2918,7 @@
         }
 
         /* ========================================================
-           依後端回傳的 role 動態渲染專屬畫面 (支援 Admin / Therapist / Intern / Guest / Nurse)
+           依後端回傳的 role 動態渲染專屬畫面 (不分大小寫比對：Admin / Therapist / Intern / Guest / Nurse)
            ======================================================== */
         function renderRoleUI(rawRole, userObj = CURRENT_USER) {
             const role = normalizeRole(rawRole);
@@ -3022,25 +2937,28 @@
             // 日期與名言
             const today = new Date();
             const dateStr = `${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日`;
-            document.getElementById('daily-quote').innerText = `${dateStr} — ${todayQuoteFromServer}`;
+            const quoteEl = document.getElementById('daily-quote');
+            if (quoteEl) quoteEl.innerText = `${dateStr} — ${todayQuoteFromServer}`;
 
             // 重設 Role 標籤樣式
-            roleTag.className = "user-role-badge role-" + role;
+            if (roleTag) roleTag.className = "user-role-badge role-" + role;
             const userDisplayName = (userObj && userObj.name) ? userObj.name.trim() : "";
             const rawRoleLabel = (userObj && userObj.role) ? userObj.role : rawRole;
 
-            if (role === 'admin' || role === 'therapist') {
-                roleName.innerText = userDisplayName ? `${userDisplayName} (${rawRoleLabel || (role === 'admin' ? 'Admin' : 'Therapist')})` : (role === 'admin' ? "職能治療師 (Admin)" : "臨床治療師 (Therapist)");
-                roleIcon.innerText = role === 'admin' ? "👨‍⚕️" : "🩺";
-                appMainTitle.innerText = "精神醫學部職能治療入口網";
+            // 暫時隱藏日間成員即時動態看板 (全角色統一不顯示)
+            if (memberBoardSection) memberBoardSection.style.display = "none";
 
-                nurseGuideBar.style.display = "none";
-                searchSection.style.display = "block";
-                dashboardSection.style.display = "block";
-                memberBoardSection.style.display = "block";
-                toolsSection.style.display = "block";
-                cardContainer.style.display = "grid";
-                fabBtn.style.display = "flex";
+            if (role === 'admin' || role === 'therapist') {
+                if (roleName) roleName.innerText = userDisplayName ? `${userDisplayName} (${rawRoleLabel || (role === 'admin' ? 'Admin' : 'Therapist')})` : (role === 'admin' ? "職能治療師 (Admin)" : "臨床治療師 (Therapist)");
+                if (roleIcon) roleIcon.innerText = role === 'admin' ? "👨‍⚕️" : "🩺";
+                if (appMainTitle) appMainTitle.innerText = "精神醫學部職能治療入口網";
+
+                if (nurseGuideBar) nurseGuideBar.style.display = "none";
+                if (searchSection) searchSection.style.display = "block";
+                if (dashboardSection) dashboardSection.style.display = "block";
+                if (toolsSection) toolsSection.style.display = "block";
+                if (cardContainer) cardContainer.style.display = "grid";
+                if (fabBtn) fabBtn.style.display = "flex";
 
                 renderDashboard(role);
                 renderMemberBoard(role);
@@ -3049,52 +2967,49 @@
                 updateMarqueeUI();
 
             } else if (role === 'nurse') {
-                roleName.innerText = userDisplayName ? `${userDisplayName} (Nurse)` : "日間護理人員 (Nurse)";
-                roleIcon.innerText = "👩‍⚕️";
-                appMainTitle.innerText = "日間照護護理動態管理站";
+                if (roleName) roleName.innerText = userDisplayName ? `${userDisplayName} (Nurse)` : "日間護理人員 (Nurse)";
+                if (roleIcon) roleIcon.innerText = "👩‍⚕️";
+                if (appMainTitle) appMainTitle.innerText = "日間照護護理動態管理站";
 
-                nurseGuideBar.style.display = "flex";
-                searchSection.style.display = "none";
-                toolsSection.style.display = "none";
-                cardContainer.style.display = "none";
-                fabBtn.style.display = "none";
-                dashboardSection.style.display = "block";
-                memberBoardSection.style.display = "block";
+                if (nurseGuideBar) nurseGuideBar.style.display = "none";
+                if (searchSection) searchSection.style.display = "none";
+                if (toolsSection) toolsSection.style.display = "none";
+                if (cardContainer) cardContainer.style.display = "none";
+                if (fabBtn) fabBtn.style.display = "none";
+                if (dashboardSection) dashboardSection.style.display = "block";
 
                 renderDashboard(role);
                 renderMemberBoard(role);
                 updateMarqueeUI();
 
             } else if (role === 'intern') {
-                roleName.innerText = userDisplayName ? `${userDisplayName} (${rawRoleLabel || 'Intern'})` : "實習學生 (Intern)";
-                roleIcon.innerText = "🎓";
-                appMainTitle.innerText = "職能治療實習教學指引網";
+                if (roleName) roleName.innerText = userDisplayName ? `${userDisplayName} (${rawRoleLabel || 'Intern'})` : "實習學生 (Intern)";
+                if (roleIcon) roleIcon.innerText = "🎓";
+                if (appMainTitle) appMainTitle.innerText = "職能治療實習教學指引網";
 
-                nurseGuideBar.style.display = "none";
-                dashboardSection.style.display = "none";
-                memberBoardSection.style.display = "none";
-                searchSection.style.display = "block";
-                toolsSection.style.display = "block";
-                cardContainer.style.display = "grid";
-                fabBtn.style.display = "none";
+                if (nurseGuideBar) nurseGuideBar.style.display = "none";
+                if (dashboardSection) dashboardSection.style.display = "none";
+                if (searchSection) searchSection.style.display = "block";
+                if (toolsSection) toolsSection.style.display = "block";
+                if (cardContainer) cardContainer.style.display = "grid";
+                if (fabBtn) fabBtn.style.display = "none";
 
                 renderToolsSection(role);
                 renderCards(role);
                 updateMarqueeUI();
 
             } else {
-                // Guest（跨科協作人員）：顯示日間占床數、唯讀成員看板與非敏感公開卡片
-                roleName.innerText = userDisplayName ? `${userDisplayName} (${rawRoleLabel || 'Guest'})` : "跨科協作人員 (Guest)";
-                roleIcon.innerText = "🤝";
-                appMainTitle.innerText = "精神醫學部職能治療跨科協作站";
+                // Guest（跨科協作人員）：顯示日間占床數與非敏感公開卡片
+                if (roleName) roleName.innerText = userDisplayName ? `${userDisplayName} (${rawRoleLabel || 'Guest'})` : "跨科協作人員 (Guest)";
+                if (roleIcon) roleIcon.innerText = "🤝";
+                if (appMainTitle) appMainTitle.innerText = "精神醫學部職能治療跨科協作站";
 
-                nurseGuideBar.style.display = "none";
-                dashboardSection.style.display = "block";
-                memberBoardSection.style.display = "block";
-                searchSection.style.display = "block";
-                toolsSection.style.display = "none";
-                cardContainer.style.display = "grid";
-                fabBtn.style.display = "none";
+                if (nurseGuideBar) nurseGuideBar.style.display = "none";
+                if (dashboardSection) dashboardSection.style.display = "block";
+                if (searchSection) searchSection.style.display = "block";
+                if (toolsSection) toolsSection.style.display = "none";
+                if (cardContainer) cardContainer.style.display = "grid";
+                if (fabBtn) fabBtn.style.display = "none";
 
                 renderDashboard(role);
                 renderMemberBoard(role);
@@ -3106,8 +3021,10 @@
         /* ========================================================
            即時數據儀表板渲染
            ======================================================== */
-        function renderDashboard(role) {
+        function renderDashboard(rawRole) {
+            const role = normalizeRole(rawRole);
             const grid = document.getElementById("metricsGrid");
+            if (!grid) return;
             grid.innerHTML = "";
 
             // 正確獲取日間在院人數與占床率 (直接取用官方數據，避免被活動名單誤覆蓋)
@@ -3248,15 +3165,19 @@
         }
 
         /* ========================================================
-           日間成員即時動態看板 (去識別化代號管理)
+           日間成員即時動態看板 (暫時隱藏，保留安全防護以免缺漏 DOM 報錯)
            ======================================================== */
-        function renderMemberBoard(role) {
+        function renderMemberBoard(rawRole) {
+            const role = normalizeRole(rawRole);
+            const boardSection = document.getElementById("member-board-section");
             const grid = document.getElementById("memberGrid");
+            if (!boardSection || !grid || boardSection.style.display === "none") return;
+
             grid.innerHTML = "";
 
             let countGroup = 0, countOpd = 0, countTrain = 0, countLeave = 0;
 
-            memberStatus.forEach((member, index) => {
+            (memberStatus || []).forEach((member) => {
                 if (member.status === '在院團體') countGroup++;
                 else if (member.status === '外出門診') countOpd++;
                 else if (member.status === '職訓') countTrain++;
@@ -3279,7 +3200,6 @@
                     </div>
                 `;
 
-                // 點擊事件：護理人員與治療師皆可切換狀態
                 if (role === 'nurse' || role === 'admin' || role === 'therapist') {
                     tile.onclick = () => openMemberModal(member.id, member.status);
                     tile.title = "點擊切換狀態";
@@ -3288,11 +3208,14 @@
                 grid.appendChild(tile);
             });
 
-            // 更新統計列
-            document.getElementById("stat-group").innerText = countGroup;
-            document.getElementById("stat-opd").innerText = countOpd;
-            document.getElementById("stat-train").innerText = countTrain;
-            document.getElementById("stat-leave").innerText = countLeave;
+            const statGroup = document.getElementById("stat-group");
+            const statOpd = document.getElementById("stat-opd");
+            const statTrain = document.getElementById("stat-train");
+            const statLeave = document.getElementById("stat-leave");
+            if (statGroup) statGroup.innerText = countGroup;
+            if (statOpd) statOpd.innerText = countOpd;
+            if (statTrain) statTrain.innerText = countTrain;
+            if (statLeave) statLeave.innerText = countLeave;
         }
 
         function openMemberModal(memberId, currentStatus) {
@@ -3340,91 +3263,26 @@
         }
 
         /* ========================================================
-           教學督導與快捷工具區
+           教學督導與快捷工具區 (精簡雙欄大卡片：知識庫 + EBP 訓練平台)
            ======================================================== */
-        function renderToolsSection(role) {
+        function renderToolsSection(rawRole) {
+            const role = normalizeRole(rawRole);
             const title = document.getElementById("tools-main-title");
-            const btnPico = document.getElementById("tab-btn-pico");
-            const btnChecklist = document.getElementById("tab-btn-checklist");
-
-            if (role === 'intern') {
-                title.innerText = "🎓 實習教學與督導指引專區";
-                btnChecklist.innerText = "🚦 企劃書紅綠燈自檢";
-            } else {
-                title.innerText = "🎯 臨床 / 教學 / 行政 快捷工具區";
-                btnChecklist.innerText = "🚦 企劃書紅綠燈檢核";
+            if (title) {
+                title.innerText = (role === 'intern')
+                    ? "🎓 實習教學與實證資源專區"
+                    : "🎯 臨床 / 教學 / 行政 快捷工具區";
             }
-        }
-
-        function switchToolsTab(tabName) {
-            document.querySelectorAll(".tools-tab-btn").forEach(b => b.classList.remove("active"));
-            document.querySelectorAll(".tools-tab-content").forEach(c => c.classList.remove("active"));
-
-            const targetBtn = document.getElementById(`tab-btn-${tabName}`);
-            const targetContent = document.getElementById(`tool-tab-${tabName}`);
-            if (targetBtn) targetBtn.classList.add("active");
-            if (targetContent) targetContent.classList.add("active");
-        }
-
-        // 企劃書檢核項目互動計分
-        const checklistScores = ["pass", "pass", "pass", "pass", "pass"];
-
-        function setCheckItem(idx, status) {
-            checklistScores[idx] = status;
-            const itemRow = document.querySelector(`.check-item[data-idx="${idx}"]`);
-            if (itemRow) {
-                itemRow.querySelectorAll(".check-btn").forEach(b => b.classList.remove("selected"));
-                const targetBtn = itemRow.querySelector(`.btn-${status}`);
-                if (targetBtn) targetBtn.classList.add("selected");
-            }
-            updateTrafficLight();
-        }
-
-        function updateTrafficLight() {
-            const passCount = checklistScores.filter(s => s === 'pass').length;
-            const failCount = checklistScores.filter(s => s === 'fail').length;
-
-            const lRed = document.getElementById("light-red");
-            const lYellow = document.getElementById("light-yellow");
-            const lGreen = document.getElementById("light-green");
-            const title = document.getElementById("traffic-title");
-            const desc = document.getElementById("traffic-desc");
-
-            lRed.classList.remove("active");
-            lYellow.classList.remove("active");
-            lGreen.classList.remove("active");
-
-            if (failCount > 0 || passCount <= 2) {
-                lRed.classList.add("active");
-                title.innerText = "🔴 紅燈：需重大修正";
-                title.style.color = "#C62828";
-                desc.innerText = "安全急症防範SOP或核心職能目標存在明顯缺失，依臨床教學規範退回修正重擬。";
-            } else if (passCount < 5) {
-                lYellow.classList.add("active");
-                title.innerText = "🟡 黃燈：具備基本架構，需微調";
-                title.style.color = "#E65100";
-                desc.innerText = "活動具備可執行性，請補強活動分級彈性或量化成效反思細節後呈交臨床督導核可。";
-            } else {
-                lGreen.classList.add("active");
-                title.innerText = "🟢 綠燈：架構完整優良";
-                title.style.color = "#2E7D32";
-                desc.innerText = "企劃案核心職能要素與安全規範皆已完備，符合臨床執行水準，可直接進行！";
-            }
-        }
-
-        function copyChecklistResult() {
-            const passCount = checklistScores.filter(s => s === 'pass').length;
-            const text = `【精神科職能治療活動企劃檢核表】\n檢核結果：${passCount}/5 項合格\n評定燈號：${document.getElementById('traffic-title').innerText}\n建議事項：${document.getElementById('traffic-desc').innerText}`;
-            navigator.clipboard.writeText(text).then(() => {
-                showToast("✅ 已複製檢核結果摘要至剪貼簿");
-            });
+            loadKnowledgeBaseBadge();
         }
 
         /* ========================================================
-           原有卡片渲染與功能 (依角色過濾)
+           原有卡片渲染與功能 (依角色過濾，不分大小寫)
            ======================================================== */
-        function renderCards(role) {
+        function renderCards(rawRole) {
+            const role = normalizeRole(rawRole);
             const container = document.getElementById('cardContainer');
+            if (!container) return;
             container.innerHTML = '';
 
             if (document.getElementById('leave-display-text')) {
@@ -3487,8 +3345,8 @@
                     }); 
                 }
                 
-                // 僅 admin 治療師能看到卡片內快速新增按鈕
-                if (card.allowAdd && role === 'admin') { 
+                // 僅 admin / therapist 治療師能看到卡片內快速新增按鈕
+                if (card.allowAdd && (role === 'admin' || role === 'therapist')) { 
                     contentHtml += `<div class="inline-add-btn" onclick="event.stopPropagation(); openAddModal('${card.id}')">+ 新增內容</div>`; 
                 }
 
@@ -3572,8 +3430,9 @@
         }
 
         window.editMarquee = function() {
-            if (CURRENT_USER_ROLE !== 'admin') {
-                showToast("只有職能治療師 (Admin) 可修改緊急公告");
+            const role = normalizeRole(CURRENT_USER_ROLE);
+            if (role !== 'admin' && role !== 'therapist') {
+                showToast("只有職能治療師 (Admin / Therapist) 可修改緊急公告");
                 return;
             }
             const newText = prompt("請輸入緊急公告內容 (留空則隱藏)：", marqueeText);
@@ -3714,10 +3573,13 @@
             setTimeout(() => { toast.classList.remove("show"); }, 3200);
         }
 
-        /* 自動讀取 OT_Knowledge_Base 最後一筆資料日期，更新微動態徽章 */
-        (async function loadKnowledgeBaseBadge() {
+        /* 自動讀取 OT_Knowledge_Base 最後一筆資料日期，更新微動態徽章 (僅於驗證通過後執行) */
+        let kbBadgeLoadedOnce = false;
+        async function loadKnowledgeBaseBadge() {
+            if (kbBadgeLoadedOnce) return;
             const badge = document.getElementById('kb-update-badge');
             if (!badge) return;
+            kbBadgeLoadedOnce = true;
 
             const KB_GAS_URL = 'https://script.google.com/macros/s/AKfycbxsbmELiXB8hG_xKzZvJEscRpJb5pR1cxAEYGY2KMfkKGZJT8sm6BAqO_xIWrNjSQmz5A/exec';
             const CACHE_KEY = 'ot_kb_latest_date_v1';
@@ -3756,7 +3618,7 @@
             } catch (e) {
                 if (!cached) badge.textContent = '更新：每週五';
             }
-        })();
+        }
     </script>
 </body>
 </html>
