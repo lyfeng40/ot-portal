@@ -539,63 +539,282 @@
             }
         }
 
-        /* OMS-15 當月數據展示框 */
+        /* OMS-15 去汙名化統計卡片與極簡低飽和介面 */
+        .oms-metric-card {
+            overflow: visible;
+        }
+        .oms-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        .oms-title-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+        .oms-info-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+        .oms-info-btn {
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            border: 1px solid #B7B09C;
+            background: #F6F3EA;
+            color: #6B7871;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+            font-family: Georgia, serif;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+        .oms-info-btn:hover,
+        .oms-info-btn:focus-visible,
+        .oms-info-wrap.is-open .oms-info-btn {
+            background: #E6EDE9;
+            color: #2E5A44;
+            border-color: #9BB2A5;
+            outline: none;
+        }
+        .oms-info-popover {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            z-index: 30;
+            min-width: 176px;
+            max-width: 240px;
+            padding: 7px 10px;
+            border-radius: 6px;
+            background: #2C3E35;
+            color: #FAF9F6;
+            font-size: 0.74rem;
+            font-weight: 500;
+            line-height: 1.45;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(44, 62, 53, 0.18);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateY(-3px);
+            transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+        }
+        .oms-info-wrap:hover .oms-info-popover,
+        .oms-info-wrap:focus-within .oms-info-popover,
+        .oms-info-wrap.is-open .oms-info-popover {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+        .oms-header-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .oms-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            border: 1px solid #D5DDD8;
+            background: #F1F4F2;
+            color: #54665C;
+            font-size: 11.5px;
+            font-weight: 600;
+            line-height: 1.25;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+        .oms-status-pill:hover:not(:disabled) {
+            background: #E6EDE9;
+            border-color: #B4C4BA;
+            color: #2E5A44;
+        }
+        .oms-status-pill:disabled {
+            opacity: 0.72;
+            cursor: wait;
+        }
+        .oms-status-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #6B8E78;
+            flex-shrink: 0;
+        }
+        .oms-status-pill.is-syncing .oms-status-dot {
+            background: #B38A4C;
+            animation: spin 1s linear infinite;
+        }
+        .oms-status-pill.is-offline .oms-status-dot {
+            background: #9AA39E;
+        }
+        .oms-sheet-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 3px 9px;
+            border-radius: 5px;
+            border: 1px solid #CFC8B4;
+            background: transparent;
+            color: #4A6C8C;
+            text-decoration: none;
+            font-size: 11.5px;
+            font-weight: 600;
+            line-height: 1.25;
+            white-space: nowrap;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .oms-sheet-btn:hover {
+            background: #F3EFE3;
+            border-color: #B4AB93;
+        }
+        .oms-period-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin: 2px 0 10px;
+        }
+        .oms-period-label {
+            font-size: 0.75rem;
+            color: #6B7871;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .oms-period-selects {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .oms-period-select {
+            padding: 3px 7px;
+            border-radius: 5px;
+            border: 1px solid #D5CEBC;
+            font-size: 0.75rem;
+            background: #FAF8F2;
+            color: #2C3E35;
+            font-family: inherit;
+        }
         .oms-stats-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
-            margin: 14px 0 10px;
-            background: #FFFDF0;
-            padding: 12px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+            margin: 0 0 10px;
+            background: #FAF7EC;
+            padding: 10px;
             border-radius: 8px;
-            border: 1px solid #E2D9BC;
+            border: 1px solid #E3DCC8;
         }
         @media (max-width: 640px) {
-            .oms-stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .oms-stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+            }
         }
         .oms-stat-box {
             text-align: center;
-            padding: 4px;
+            padding: 6px 4px;
+            background: rgba(255, 255, 255, 0.55);
+            border-radius: 6px;
+            border: 1px solid #ECE6D6;
         }
         .oms-stat-box .stat-title {
-            font-size: 0.75rem;
-            color: #666;
-            margin-bottom: 4px;
-            font-weight: 700;
+            font-size: 0.72rem;
+            color: #6B7871;
+            margin-bottom: 5px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+        .oms-stat-box .stat-val-wrap {
+            display: inline-flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 2px;
         }
         .oms-stat-box .stat-val {
             font-family: 'Noto Serif TC', serif;
-            font-size: 1.55rem;
+            font-size: 1.45rem;
             font-weight: 900;
             color: var(--forest-green);
             line-height: 1.1;
         }
-        .oms-stat-box .stat-sub {
-            font-size: 0.72rem;
-            color: #888;
-            margin-top: 3px;
+        .oms-stat-box .stat-unit {
+            font-size: 0.7rem;
+            color: #7D8781;
+            font-weight: 500;
         }
-        .oms-footer-actions {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 10px;
+        .oms-today-accordion {
+            border-top: 1px dashed #DFD9C8;
             padding-top: 8px;
-            border-top: 1px dashed #E0E0E0;
-            font-size: 0.8rem;
         }
-        .oms-link-btn {
-            color: var(--twilight-blue);
-            text-decoration: none;
-            font-weight: 700;
+        .oms-today-toggle {
+            width: 100%;
+            background: transparent;
+            border: none;
+            padding: 3px 2px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.77rem;
+            font-weight: 600;
+            color: #55665D;
+            text-align: left;
+        }
+        .oms-today-toggle:hover {
+            color: var(--forest-green);
+        }
+        .oms-today-chevron {
+            font-size: 0.78rem;
+            color: #7A867F;
+            transition: transform 0.18s ease;
+        }
+        .oms-today-toggle[aria-expanded="true"] .oms-today-chevron {
+            transform: rotate(180deg);
+        }
+        .oms-today-panel {
+            padding-top: 7px;
+        }
+        .oms-score-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+        .oms-score-pill {
             display: inline-flex;
             align-items: center;
-            gap: 4px;
-            font-size: 0.78rem;
+            justify-content: center;
+            padding: 2px 10px;
+            border-radius: 999px;
+            background: #EAEFE9;
+            border: 1px solid #CFDAD2;
+            color: #2E5A44;
+            font-size: 0.76rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
         }
-        .oms-link-btn:hover { text-decoration: underline; }
+        .oms-empty-hint {
+            font-size: 0.74rem;
+            color: #A0A8A3;
+            font-weight: 400;
+            line-height: 1.4;
+        }
 
         @keyframes shake {
             0%, 100% { transform: translateX(0); }
@@ -1886,29 +2105,160 @@
         let adminMetrics = { attendance: "88.5%", sessions: 18, oms15: "正常達標" };
         let memberStatus = []; // 去識別化代號成員動態
 
-        // OMS-HC-15 統計配置：以試算表 AT 欄 =SUM(AE2:AS2) 15 題總分統計 (全體 379 人，滿分 75 分，平均 35.6，中位數 36)
-        let OMS_OVERALL_STATS = { avg: "35.6", median: "36", total: 75, respondents: 379 };
-
-        window.omsMonthlyData = {
-            "2026-12": { count: 5, avg: OMS_OVERALL_STATS.avg, median: OMS_OVERALL_STATS.median, total: OMS_OVERALL_STATS.total, respondents: 379 },
-            "2026-11": { count: 5, avg: OMS_OVERALL_STATS.avg, median: OMS_OVERALL_STATS.median, total: OMS_OVERALL_STATS.total, respondents: 379 },
-            "2026-10": { count: 4, avg: OMS_OVERALL_STATS.avg, median: OMS_OVERALL_STATS.median, total: OMS_OVERALL_STATS.total, respondents: 379 },
-            "2026-09": { count: 14, avg: OMS_OVERALL_STATS.avg, median: OMS_OVERALL_STATS.median, total: OMS_OVERALL_STATS.total, respondents: 379 },
-            "2026-08": { count: 6, avg: OMS_OVERALL_STATS.avg, median: OMS_OVERALL_STATS.median, total: OMS_OVERALL_STATS.total, respondents: 379 }
-        };
-
+        // OMS-HC-15 月度統計與當日個別總分明細（以 Asia/Taipei 時區計算，同日算一場）
         const OMS_SHEET_ID = "11cXHt7Z2srIADKqHxjeV7Yp6mlaLhDdmfwTOcF7wJ6Y";
+        const DEFAULT_OMS_SHEET_URL = "https://docs.google.com/spreadsheets/d/11cXHt7Z2srIADKqHxjeV7Yp6mlaLhDdmfwTOcF7wJ6Y/edit?usp=sharing";
+        let omsSheetUrl = DEFAULT_OMS_SHEET_URL;
+        let omsBackendStats = null;
+        let omsTodayScores = [];
+        let omsTodayExpanded = false; // 當日個別總分明細預設摺疊
+        let omsSyncStatusText = "基準資料";
+        let omsSyncState = "idle"; // 'idle' | 'syncing' | 'synced' | 'offline'
         let isFetchingOms = false;
+        window.omsMonthlyData = {};
 
-        // 嘗試從 Google 試算表即時連線抓取 (支援手動點擊即時刷新與自動輪詢)
+        function getTaipeiDateParts(dateInput = new Date()) {
+            const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+            if (!d || isNaN(d.getTime())) return null;
+            const fmt = new Intl.DateTimeFormat("en-US", {
+                timeZone: "Asia/Taipei",
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false
+            });
+            const parts = {};
+            fmt.formatToParts(d).forEach(p => {
+                if (p.type !== "literal") parts[p.type] = p.value;
+            });
+            const y = parts.year;
+            const m = parts.month;
+            const day = parts.day;
+            const hh = parts.hour === "24" ? "00" : parts.hour;
+            const mm = parts.minute;
+            return {
+                year: y,
+                month: m,
+                day: day,
+                ym: `${y}-${m}`,
+                ymd: `${y}-${m}-${day}`,
+                hm: `${hh}:${mm}`
+            };
+        }
+
+        function computeScoreStats(scores) {
+            const valid = (Array.isArray(scores) ? scores : [])
+                .map(n => Number(n))
+                .filter(n => !isNaN(n) && n > 0);
+            const count = valid.length;
+            if (count === 0) {
+                return { count: 0, mean: null, median: null };
+            }
+            const sorted = [...valid].sort((a, b) => a - b);
+            const mean = Number((sorted.reduce((sum, v) => sum + v, 0) / count).toFixed(1));
+            const mid = Math.floor(count / 2);
+            const rawMed = count % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+            const median = Number.isInteger(rawMed) ? rawMed : Number(rawMed.toFixed(1));
+            return { count, mean, median };
+        }
+
+        function formatOmsMetricNumber(val, isFloat = false) {
+            if (val === null || val === undefined || val === "" || isNaN(Number(val))) return "--";
+            const num = Number(val);
+            if (isFloat) return num.toFixed(1);
+            return Number.isInteger(num) ? String(num) : num.toFixed(1);
+        }
+
+        function extractOmsBackendStats(dataObj) {
+            if (!dataObj || typeof dataObj !== "object") return null;
+            const rawOms = (dataObj.oms15 && typeof dataObj.oms15 === "object")
+                ? dataObj.oms15
+                : (dataObj.adminMetrics && typeof dataObj.adminMetrics.oms15 === "object" ? dataObj.adminMetrics.oms15 : null);
+            const metrics = (dataObj.adminMetrics && typeof dataObj.adminMetrics === "object") ? dataObj.adminMetrics : null;
+            if (!rawOms && (!metrics || (metrics.oms15Sessions === undefined && metrics.oms15Count === undefined && metrics.oms15TodayScores === undefined))) {
+                return null;
+            }
+            const src = rawOms || {};
+            const todayInfo = getTaipeiDateParts(new Date());
+            const yearMonth = src.yearMonth || (todayInfo ? todayInfo.ym : "");
+            const todayScoresRaw = Array.isArray(src.todayScores)
+                ? src.todayScores
+                : (metrics && Array.isArray(metrics.oms15TodayScores) ? metrics.oms15TodayScores : null);
+            return {
+                yearMonth,
+                sessions: src.sessions ?? (metrics ? metrics.oms15Sessions : undefined),
+                count: src.count ?? (metrics ? metrics.oms15Count : undefined),
+                mean: src.mean ?? src.avg ?? (metrics ? metrics.oms15Mean : undefined),
+                median: src.median ?? (metrics ? metrics.oms15Median : undefined),
+                todayScores: Array.isArray(todayScoresRaw)
+                    ? todayScoresRaw.map(v => typeof v === "object" && v !== null ? Number(v.score ?? v.total) : Number(v)).filter(n => !isNaN(n) && n > 0)
+                    : null,
+                monthly: (src.monthly && typeof src.monthly === "object") ? src.monthly : null,
+                sheetUrl: src.sheetUrl || DEFAULT_OMS_SHEET_URL,
+                syncedAt: src.syncedAt || ""
+            };
+        }
+
+        function applyBackendOms15(dataObj) {
+            const parsed = extractOmsBackendStats(dataObj);
+            if (!parsed) {
+                omsBackendStats = null;
+                return;
+            }
+            omsBackendStats = parsed;
+            if (parsed.sheetUrl) omsSheetUrl = parsed.sheetUrl;
+            if (Array.isArray(parsed.todayScores)) {
+                omsTodayScores = parsed.todayScores;
+            }
+            if (parsed.monthly) {
+                Object.keys(parsed.monthly).forEach(ym => {
+                    const m = parsed.monthly[ym] || {};
+                    window.omsMonthlyData[ym] = {
+                        sessions: Number(m.sessions ?? 0),
+                        count: Number(m.count ?? 0),
+                        mean: m.mean ?? m.avg ?? null,
+                        median: m.median ?? null
+                    };
+                });
+            }
+            if (parsed.yearMonth && (parsed.count !== undefined || parsed.sessions !== undefined)) {
+                window.omsMonthlyData[parsed.yearMonth] = {
+                    sessions: Number(parsed.sessions ?? 0),
+                    count: Number(parsed.count ?? 0),
+                    mean: parsed.mean ?? null,
+                    median: parsed.median ?? null
+                };
+            }
+            if (parsed.syncedAt) {
+                omsSyncState = "synced";
+                omsSyncStatusText = `${parsed.syncedAt} 已同步`;
+            }
+        }
+
+        function updateOmsSyncPillUI() {
+            const pill = document.getElementById("btn-refresh-oms");
+            const label = document.getElementById("oms-sync-label");
+            if (!pill || !label) return;
+            pill.classList.remove("is-syncing", "is-offline");
+            if (omsSyncState === "syncing") {
+                pill.classList.add("is-syncing");
+                pill.disabled = true;
+                label.innerText = "同步中…";
+            } else {
+                pill.disabled = false;
+                if (omsSyncState === "offline") pill.classList.add("is-offline");
+                label.innerText = omsSyncStatusText || "已同步";
+            }
+        }
+
+        // 從 Google 試算表即時拉取 OMS-15 資料（支援微狀態膠囊手動重拉與背景同步）
         function fetchOmsSheetLive(manual = false) {
             if (isFetchingOms) return;
             isFetchingOms = true;
-            const btn = document.getElementById("btn-refresh-oms");
-            if (btn && manual) {
-                btn.innerHTML = `<span style="display:inline-block; animation:spin 1s linear infinite;">🔄</span> <span>同步中...</span>`;
-                btn.disabled = true;
-            }
+            omsSyncState = "syncing";
+            updateOmsSyncPillUI();
 
             const url = `https://docs.google.com/spreadsheets/d/${OMS_SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent("表單回應 1")}&t=${new Date().getTime()}`;
             fetch(url)
@@ -1921,15 +2271,15 @@
                 }
             })
             .catch(err => {
-                console.log("試算表讀取提示：採用基準數據", err);
-                if (manual) showToast("連線試算表稍有延遲，請稍後再試");
+                console.log("OMS-15 試算表讀取提示：採用備援數據", err);
+                omsSyncState = omsBackendStats ? "synced" : "offline";
+                omsSyncStatusText = omsBackendStats && omsBackendStats.syncedAt ? `${omsBackendStats.syncedAt} 已同步` : "離線備援";
+                updateOmsSyncPillUI();
+                if (manual) showToast("連線試算表稍有延遲，目前顯示可用快取數據");
             })
             .finally(() => {
                 isFetchingOms = false;
-                if (btn && manual) {
-                    btn.innerHTML = `<span>🔄</span> <span>即時刷新</span>`;
-                    btn.disabled = false;
-                }
+                updateOmsSyncPillUI();
             });
         }
 
@@ -1940,12 +2290,23 @@
             if (typeof rawV === 'string' && rawV.startsWith('Date(')) {
                 const match = rawV.match(/\d+/g);
                 if (match && match.length >= 3) {
-                    return new Date(Number(match[0]), Number(match[1]), Number(match[2]));
+                    const y = Number(match[0]);
+                    const m0 = Number(match[1]);
+                    const d = Number(match[2]);
+                    const h = Number(match[3] || 0);
+                    const min = Number(match[4] || 0);
+                    const s = Number(match[5] || 0);
+                    return new Date(Date.UTC(y, m0, d, h - 8, min, s));
                 }
             }
             if (typeof rawF === 'string') {
-                const m = rawF.trim().match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
-                if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+                const m = rawF.trim().match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})(?:\s+(上午|下午)?\s*(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+                if (m) {
+                    let hh = Number(m[5] || 0);
+                    if (m[4] === '下午' && hh < 12) hh += 12;
+                    if (m[4] === '上午' && hh === 12) hh = 0;
+                    return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), hh - 8, Number(m[6] || 0), Number(m[7] || 0)));
+                }
             }
             if (rawV instanceof Date) return rawV;
             return null;
@@ -1954,7 +2315,8 @@
         function syncOmsYearOptions(yearsList) {
             const yearSel = document.getElementById("oms-year-select");
             if (!yearSel) return;
-            const currentYear = String(new Date().getFullYear());
+            const tpNow = getTaipeiDateParts(new Date());
+            const currentYear = tpNow ? tpNow.year : String(new Date().getFullYear());
             const prevSelected = yearSel.value || currentYear;
             const mergedYears = Array.from(new Set([...yearsList.map(String), currentYear, prevSelected]))
                 .filter(y => /^\d{4}$/.test(y))
@@ -1967,15 +2329,20 @@
         }
 
         function processOmsRows(rows, manual = false) {
-            // 解析所有時間戳記與年月份，並累計全體所有人的分數 (對齊 AT 欄 SUM(AE2:AS2))
-            const monthlyBuckets = {};
-            const allScores = [];
+            // 統一以 Asia/Taipei 時區解析時間戳記：同日算一場（YYYY-MM-DD 去重）、計算各月人數/平均/中位數與今日各筆總分
+            const monthlyBuckets = {}; // { 'YYYY-MM': { dates: Set, scores: number[] } }
             const yearsSet = new Set();
+            const tpNow = getTaipeiDateParts(new Date());
+            const curYm = tpNow ? tpNow.ym : "";
+            const todayYmd = tpNow ? tpNow.ymd : "";
+            const liveTodayScores = [];
 
             rows.forEach((r) => {
                 if (!r.c || !r.c[0] || (!r.c[0].v && !r.c[0].f)) return;
 
                 const d = parseOmsRowDate(r.c[0]);
+                const tp = d ? getTaipeiDateParts(d) : null;
+                if (!tp) return;
 
                 // 讀取 AT 欄 (index 45) 或加總 AE~AS 欄 (index 30~44)
                 let scoreSum = 0;
@@ -1989,50 +2356,45 @@
                         }
                     }
                 }
-                const recordScore = scoreSum > 0 ? scoreSum : 36;
-                allScores.push(recordScore);
+                if (scoreSum <= 0) return;
 
-                if (d && !isNaN(d.getTime())) {
-                    const y = String(d.getFullYear());
-                    const ym = `${y}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-                    yearsSet.add(y);
-                    if (!monthlyBuckets[ym]) monthlyBuckets[ym] = 0;
-                    monthlyBuckets[ym]++;
+                yearsSet.add(tp.year);
+                if (!monthlyBuckets[tp.ym]) {
+                    monthlyBuckets[tp.ym] = { dates: new Set(), scores: [] };
+                }
+                monthlyBuckets[tp.ym].dates.add(tp.ymd);
+                monthlyBuckets[tp.ym].scores.push(scoreSum);
+
+                if (tp.ymd === todayYmd) {
+                    liveTodayScores.push({ score: scoreSum, hm: tp.hm });
                 }
             });
 
-            // 計算全體填答者的平均數與中位數 (所有人平均，非單一月份)
-            allScores.sort((a, b) => a - b);
-            const totalCount = allScores.length || OMS_OVERALL_STATS.respondents;
-            const overallAvg = (allScores.reduce((a, b) => a + b, 0) / totalCount).toFixed(1);
-            const mid = Math.floor(totalCount / 2);
-            const overallMedian = (totalCount % 2 !== 0 ? allScores[mid] : ((allScores[mid - 1] + allScores[mid]) / 2)).toFixed(0);
-
-            OMS_OVERALL_STATS = { avg: overallAvg, median: overallMedian, total: 75, respondents: totalCount };
-
-            // 以最新試算表資料重建各月別數據
+            // 重建月度資料映射（保留若為當月 0 筆時之安全結構）
             window.omsMonthlyData = {};
             Object.keys(monthlyBuckets).forEach(ym => {
+                const bucket = monthlyBuckets[ym];
+                const stats = computeScoreStats(bucket.scores);
                 window.omsMonthlyData[ym] = {
-                    count: monthlyBuckets[ym],
-                    avg: overallAvg,
-                    median: overallMedian,
-                    total: 75,
-                    respondents: totalCount
+                    sessions: bucket.dates.size,
+                    count: stats.count,
+                    mean: stats.mean,
+                    median: stats.median
                 };
             });
 
-            const now = new Date();
-            const curYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-            if (!window.omsMonthlyData[curYm]) {
+            if (curYm && !window.omsMonthlyData[curYm]) {
                 window.omsMonthlyData[curYm] = {
+                    sessions: 0,
                     count: 0,
-                    avg: overallAvg,
-                    median: overallMedian,
-                    total: 75,
-                    respondents: totalCount
+                    mean: null,
+                    median: null
                 };
             }
+
+            omsTodayScores = liveTodayScores;
+            omsSyncState = "synced";
+            omsSyncStatusText = `${tpNow ? tpNow.hm : ""} 已同步`.trim();
 
             syncOmsYearOptions(Array.from(yearsSet));
 
@@ -2040,18 +2402,80 @@
             const monthSel = document.getElementById("oms-month-select");
             const selectedKey = (yearSel && monthSel) ? `${yearSel.value}-${monthSel.value}` : curYm;
             changeOmsPeriod(selectedKey);
+            renderOmsTodayScores();
+            updateOmsSyncPillUI();
 
             if (manual) {
-                const selectedCount = (window.omsMonthlyData[selectedKey] && window.omsMonthlyData[selectedKey].count) || 0;
+                const selectedData = window.omsMonthlyData[selectedKey] || { sessions: 0, count: 0 };
                 const [selY, selM] = selectedKey.split('-');
-                showToast(`已即時同步試算表最新問卷！全體累計 ${totalCount} 人，${selY}年${Number(selM)}月 ${selectedCount} 人`);
+                showToast(`已同步試算表！${selY}年${Number(selM)}月 ${selectedData.sessions} 場 / ${selectedData.count} 人`);
             }
         }
 
-        // 每 30 秒自動向試算表檢查一次最新提交資料 (僅於已登入 Admin / Therapist 後啟動)
+        function getOmsMonthDataWithFallback(key) {
+            if (window.omsMonthlyData && window.omsMonthlyData[key]) {
+                return window.omsMonthlyData[key];
+            }
+            if (omsBackendStats && (!omsBackendStats.yearMonth || omsBackendStats.yearMonth === key)) {
+                return {
+                    sessions: omsBackendStats.sessions ?? 0,
+                    count: omsBackendStats.count ?? 0,
+                    mean: omsBackendStats.mean ?? null,
+                    median: omsBackendStats.median ?? null
+                };
+            }
+            return { sessions: 0, count: 0, mean: null, median: null };
+        }
+
+        function renderOmsTodayScores() {
+            const toggleBtn = document.getElementById("oms-today-toggle");
+            const titleEl = document.getElementById("oms-today-title");
+            const panel = document.getElementById("oms-today-panel");
+            const pillsEl = document.getElementById("oms-today-pills");
+            if (!toggleBtn || !panel || !pillsEl) return;
+
+            const scores = Array.isArray(omsTodayScores) ? omsTodayScores : [];
+            if (titleEl) {
+                titleEl.innerText = `今日填答明細 (${scores.length} 筆)`;
+            }
+            toggleBtn.setAttribute("aria-expanded", omsTodayExpanded ? "true" : "false");
+            panel.style.display = omsTodayExpanded ? "block" : "none";
+
+            if (scores.length === 0) {
+                pillsEl.innerHTML = `<span class="oms-empty-hint">今日尚無填答紀錄</span>`;
+                return;
+            }
+
+            pillsEl.innerHTML = scores.map((item) => {
+                const scoreVal = typeof item === "object" && item !== null ? item.score : item;
+                const hm = typeof item === "object" && item !== null && item.hm ? `（${item.hm}）` : "";
+                return `<span class="oms-score-pill" title="個別總分 ${scoreVal} 分${hm}">${scoreVal}</span>`;
+            }).join("");
+        }
+
+        window.toggleOmsTodayScores = function() {
+            omsTodayExpanded = !omsTodayExpanded;
+            renderOmsTodayScores();
+        };
+
+        window.toggleOmsInfoTip = function(event) {
+            if (event) event.stopPropagation();
+            const wrap = document.getElementById("oms-info-wrap");
+            if (wrap) wrap.classList.toggle("is-open");
+        };
+
+        document.addEventListener("click", (event) => {
+            const wrap = document.getElementById("oms-info-wrap");
+            if (wrap && !wrap.contains(event.target)) {
+                wrap.classList.remove("is-open");
+            }
+        });
+
+        // 每 30 秒自動向試算表檢查一次最新提交資料 (僅於已登入 Admin / Therapist 且具 showDashboard 權限後啟動)
         setInterval(() => {
             const role = normalizeRole(CURRENT_USER_ROLE);
-            if ((role === 'admin' || role === 'therapist') && document.getElementById("oms-count")) {
+            const perms = getEffectivePermissions(role);
+            if ((role === 'admin' || role === 'therapist') && perms.showDashboard === 'TRUE' && document.getElementById("oms-count")) {
                 fetchOmsSheetLive(false);
             }
         }, 30000);
@@ -2065,24 +2489,16 @@
         };
 
         window.changeOmsPeriod = function(key) {
-            const data = window.omsMonthlyData[key] || {
-                count: 0,
-                avg: OMS_OVERALL_STATS.avg,
-                median: OMS_OVERALL_STATS.median,
-                total: OMS_OVERALL_STATS.total,
-                respondents: OMS_OVERALL_STATS.respondents
-            };
+            const data = getOmsMonthDataWithFallback(key);
+            const sessionsEl = document.getElementById("oms-sessions");
             const countEl = document.getElementById("oms-count");
             const avgEl = document.getElementById("oms-avg");
             const medianEl = document.getElementById("oms-median");
-            const totalEl = document.getElementById("oms-total-val");
-            const detailEl = document.getElementById("oms-sheet-detail");
 
-            if (countEl) countEl.innerText = data.count;
-            if (avgEl) avgEl.innerText = data.avg;
-            if (medianEl) medianEl.innerText = data.median;
-            if (totalEl) totalEl.innerText = data.total || 75;
-            if (detailEl) detailEl.innerText = `總人數：${data.respondents || OMS_OVERALL_STATS.respondents} 人`;
+            if (sessionsEl) sessionsEl.innerText = data.sessions ?? 0;
+            if (countEl) countEl.innerText = data.count ?? 0;
+            if (avgEl) avgEl.innerText = formatOmsMetricNumber(data.mean, true);
+            if (medianEl) medianEl.innerText = formatOmsMetricNumber(data.median, false);
         };
 
         const roomOptions = ["空缺", "成癮", "學生", "急性", "ICF", "身心障礙鑑定", "桌遊", "志工", "其他"];
@@ -2236,7 +2652,12 @@
             if (dataObj.todayQuote) todayQuoteFromServer = dataObj.todayQuote;
             if (dataObj.calendarEvents) calendarEventsFromServer = dataObj.calendarEvents;
             if (dataObj.dayCareBeds) dayCareBeds = dataObj.dayCareBeds;
-            if (dataObj.adminMetrics) adminMetrics = dataObj.adminMetrics;
+            if (dataObj.adminMetrics && typeof dataObj.adminMetrics === "object") {
+                adminMetrics = dataObj.adminMetrics;
+            } else {
+                adminMetrics = null;
+            }
+            applyBackendOms15(dataObj);
             if (dataObj.permissions && typeof dataObj.permissions === "object") {
                 portalPermissions = dataObj.permissions;
             }
@@ -3017,6 +3438,7 @@
             // 若為 TRUE (Admin & Therapist)，額外渲染「團體出席率」與「OMS-15 去汙名化問卷」；BEDS_ONLY 只顯示第一張卡片
             if (perms.showDashboard === "TRUE") {
                 // 2. 團體出席率
+                const safeAdminMetrics = adminMetrics || {};
                 const groupCard = document.createElement("div");
                 groupCard.className = "metric-card";
                 groupCard.innerHTML = `
@@ -3026,11 +3448,11 @@
                             <div class="metric-icon-badge">📈</div>
                         </div>
                         <div class="metric-value-row">
-                            <span class="metric-number">${adminMetrics.attendance || "88.5%"}</span>
+                            <span class="metric-number">${safeAdminMetrics.attendance || "88.5%"}</span>
                             <span class="metric-pill pill-blue">穩定達標</span>
                         </div>
                         <div style="font-size:0.85rem; color:#555; line-height:1.6; margin-top:8px;">
-                            <div>📅 當月累計場次：<b>${adminMetrics.sessions || 18}</b> 場次</div>
+                            <div>📅 當月累計場次：<b>${safeAdminMetrics.sessions || 18}</b> 場次</div>
                             <div>👥 累計出席人次：<b>328</b> 人次完成</div>
                         </div>
                     </div>
@@ -3040,19 +3462,20 @@
                 `;
                 grid.appendChild(groupCard);
 
-                // 3. OMS-15 去汙名化問卷 (以開啟日期的年和月為嚴格基準，不累計其他月份)
+                // 3. OMS-15 去汙名化統計 (Asia/Taipei 當月 4 格 KPI + 預設摺疊今日明細膠囊)
                 const omsCard = document.createElement("div");
-                omsCard.className = "metric-card";
+                omsCard.className = "metric-card oms-metric-card";
+                omsCard.id = "oms-metric-card";
                 omsCard.style.gridColumn = "span 1";
 
-                const defaultYear = String(today.getFullYear());
-                const defaultMonth = String(today.getMonth() + 1).padStart(2, '0');
+                const tpNow = getTaipeiDateParts(today) || { year: String(today.getFullYear()), month: String(today.getMonth() + 1).padStart(2, '0'), ym: "" };
+                const defaultYear = tpNow.year;
+                const defaultMonth = tpNow.month;
                 const defaultPeriodKey = `${defaultYear}-${defaultMonth}`;
-                const initialOms = (window.omsMonthlyData && window.omsMonthlyData[defaultPeriodKey])
-                    ? window.omsMonthlyData[defaultPeriodKey]
-                    : { count: 0, avg: OMS_OVERALL_STATS.avg, median: OMS_OVERALL_STATS.median, total: OMS_OVERALL_STATS.total, respondents: OMS_OVERALL_STATS.respondents };
+                const initialOms = getOmsMonthDataWithFallback(defaultPeriodKey);
 
-                const initYears = Array.from(new Set([defaultYear, "2026", "2025", "2024", "2023", "2022", "2021"]))
+                const initYears = Array.from(new Set([defaultYear, ...Object.keys(window.omsMonthlyData || {}).map(k => k.slice(0, 4)), "2026", "2025", "2024", "2023", "2022", "2021"]))
+                    .filter(y => /^\d{4}$/.test(y))
                     .sort((a, b) => Number(b) - Number(a));
                 const yearOptionsHtml = initYears
                     .map(y => `<option value="${y}"${y === defaultYear ? ' selected' : ''}>${y}年</option>`)
@@ -3064,58 +3487,70 @@
 
                 omsCard.innerHTML = `
                     <div>
-                        <div class="metric-card-top">
-                            <span class="metric-label">OMS-15 去汙名化問卷</span>
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <button id="btn-refresh-oms" onclick="fetchOmsSheetLive(true)" title="立即從 Google 試算表抓取最新問卷數據" style="background:#FFF; border:1px solid #c2b396; border-radius:4px; padding:2px 8px; font-size:0.75rem; cursor:pointer; color:var(--forest-green); display:flex; align-items:center; gap:4px; font-weight:bold;">
-                                    <span>🔄</span> <span>即時刷新</span>
+                        <div class="oms-header-row">
+                            <div class="oms-title-group">
+                                <span class="metric-label">OMS-15 去汙名化統計</span>
+                                <span class="oms-info-wrap" id="oms-info-wrap">
+                                    <button type="button" class="oms-info-btn" id="oms-info-btn" aria-label="成效評估說明" onclick="toggleOmsInfoTip(event)">i</button>
+                                    <span class="oms-info-popover" id="oms-info-popover" role="tooltip">分數越高代表汙名化程度越高</span>
+                                </span>
+                            </div>
+                            <div class="oms-header-actions">
+                                <button type="button" id="btn-refresh-oms" class="oms-status-pill" onclick="fetchOmsSheetLive(true)" title="點擊重新同步問卷數據">
+                                    <span class="oms-status-dot"></span>
+                                    <span id="oms-sync-label">${omsSyncStatusText || "已同步"}</span>
                                 </button>
-                                <div class="metric-icon-badge">📋</div>
+                                <a href="${omsSheetUrl || DEFAULT_OMS_SHEET_URL}" target="_blank" rel="noopener noreferrer" class="oms-sheet-btn" id="oms-sheet-link">
+                                    檢視試算表 ↗
+                                </a>
                             </div>
                         </div>
 
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin:10px 0 6px; gap:8px;">
-                            <label style="font-size:0.78rem; font-weight:bold; color:var(--forest-green); white-space:nowrap;">切換年月：</label>
-                            <div style="display:flex; align-items:center; gap:6px;">
-                                <select id="oms-year-select" onchange="onOmsYearMonthChange()" style="padding:3px 6px; border-radius:4px; border:1px solid #ccc; font-size:0.75rem; background:#FFF;">
+                        <div class="oms-period-bar">
+                            <label class="oms-period-label" for="oms-year-select">切換月份</label>
+                            <div class="oms-period-selects">
+                                <select id="oms-year-select" class="oms-period-select" onchange="onOmsYearMonthChange()">
                                     ${yearOptionsHtml}
                                 </select>
-                                <select id="oms-month-select" onchange="onOmsYearMonthChange()" style="padding:3px 6px; border-radius:4px; border:1px solid #ccc; font-size:0.75rem; background:#FFF;">
+                                <select id="oms-month-select" class="oms-period-select" onchange="onOmsYearMonthChange()">
                                     ${monthOptionsHtml}
                                 </select>
                             </div>
                         </div>
 
-                        <div class="oms-stats-grid">
+                        <div class="oms-stats-grid" id="oms-kpi-grid">
                             <div class="oms-stat-box">
-                                <div class="stat-title">當月完成</div>
-                                <div class="stat-val" id="oms-count">${initialOms.count}</div>
+                                <div class="stat-title">本月場次</div>
+                                <div class="stat-val-wrap"><span class="stat-val" id="oms-sessions">${initialOms.sessions ?? 0}</span><span class="stat-unit">場</span></div>
                             </div>
                             <div class="oms-stat-box">
-                                <div class="stat-title">全體平均</div>
-                                <div class="stat-val" id="oms-avg">${initialOms.avg}</div>
+                                <div class="stat-title">本月人數</div>
+                                <div class="stat-val-wrap"><span class="stat-val" id="oms-count">${initialOms.count ?? 0}</span><span class="stat-unit">人</span></div>
                             </div>
                             <div class="oms-stat-box">
-                                <div class="stat-title">全體中位數</div>
-                                <div class="stat-val" id="oms-median">${initialOms.median}</div>
+                                <div class="stat-title">平均分數</div>
+                                <div class="stat-val-wrap"><span class="stat-val" id="oms-avg">${formatOmsMetricNumber(initialOms.mean, true)}</span><span class="stat-unit">分</span></div>
                             </div>
                             <div class="oms-stat-box">
-                                <div class="stat-title">量表總分</div>
-                                <div class="stat-val" style="color:#C05546;" id="oms-total-val">${initialOms.total}</div>
+                                <div class="stat-title">中位數</div>
+                                <div class="stat-val-wrap"><span class="stat-val" id="oms-median">${formatOmsMetricNumber(initialOms.median, false)}</span><span class="stat-unit">分</span></div>
                             </div>
                         </div>
-                        <div style="font-size:0.78rem; color:#666; margin:6px 0 8px;" id="oms-sheet-detail">
-                            總人數：${initialOms.respondents || OMS_OVERALL_STATS.respondents} 人
+
+                        <div class="oms-today-accordion" id="oms-today-accordion">
+                            <button type="button" class="oms-today-toggle" id="oms-today-toggle" aria-expanded="${omsTodayExpanded ? 'true' : 'false'}" onclick="toggleOmsTodayScores()">
+                                <span id="oms-today-title">今日填答明細 (${(omsTodayScores || []).length} 筆)</span>
+                                <span class="oms-today-chevron">▾</span>
+                            </button>
+                            <div class="oms-today-panel" id="oms-today-panel" style="display: ${omsTodayExpanded ? 'block' : 'none'};">
+                                <div class="oms-score-pills" id="oms-today-pills"></div>
+                            </div>
                         </div>
-                    </div>
-                    <div class="oms-footer-actions">
-                        <span>成效評估：<b>分數越高汙名化程度越高</b></span>
-                        <a href="https://docs.google.com/spreadsheets/d/11cXHt7Z2srIADKqHxjeV7Yp6mlaLhDdmfwTOcF7wJ6Y/edit?usp=sharing" target="_blank" class="oms-link-btn" title="查看原始 Google 試算表">
-                            🔗 原始試算表 ↗
-                        </a>
                     </div>
                 `;
                 grid.appendChild(omsCard);
+                renderOmsTodayScores();
+                updateOmsSyncPillUI();
                 fetchOmsSheetLive();
             }
         }
