@@ -1795,8 +1795,8 @@
              ======================================================== -->
         <div class="grid" id="cardContainer"></div>
 
-        <!-- 浮動新增按鈕 (僅 admin 權限顯示) -->
-        <button class="fab-btn" id="fabAddBtn" onclick="openAddModal()">＋</button>
+        <!-- 浮動新增按鈕 (僅 canWrite === 'ALL' 權限顯示) -->
+        <button class="fab-btn fab-add" id="fabAddBtn" onclick="openAddModal()">＋</button>
     </div>
 
     <!-- 新增內容彈窗 (原功能保留) -->
@@ -2491,6 +2491,7 @@
             const normalizedRole = normalizeRole(userObj.role);
             CURRENT_USER = Object.assign({}, userObj, { role: userObj.role });
             CURRENT_USER_ROLE = normalizedRole;
+            portalPermissions = {};
 
             persistUserSession(CURRENT_USER, rememberMode);
 
@@ -2503,7 +2504,7 @@
                 if (!hadCache && (!memberStatus || memberStatus.length === 0)) {
                     memberStatus = DEFAULT_DEIDENTIFIED_MEMBERS;
                 }
-                fetchPortalData(CURRENT_USER);
+                loadDataCloud(CURRENT_USER);
             }
 
             document.getElementById("login-overlay").style.display = "none";
@@ -2514,10 +2515,10 @@
                 showToast(`歡迎進入系統，${displayName}（${CURRENT_USER.role || CURRENT_USER_ROLE}）`);
             }
 
-            renderRoleUI(CURRENT_USER_ROLE, CURRENT_USER);
+            updateUI(CURRENT_USER_ROLE, CURRENT_USER);
         }
 
-        // 統一資料同步 (action: 'read'，帶入 loginId 與 email，不再傳送 password)
+        // 統一資料同步 (POST body 帶白名單 loginId 與 email，不使用 URL query string 或舊密碼)
         function fetchPortalData(userObj = CURRENT_USER) {
             if (!userObj) return Promise.resolve();
             const payload = {
@@ -2533,12 +2534,16 @@
             .then(res => {
                 if ((res.status === "success" || res.success === true) && res.data) {
                     populatePortalData(res.data);
-                    renderRoleUI(CURRENT_USER_ROLE, CURRENT_USER);
+                    updateUI(CURRENT_USER_ROLE, CURRENT_USER);
                 }
             })
             .catch((err) => {
                 console.error("背景同步錯誤", err);
             });
+        }
+
+        function loadDataCloud(userObj = CURRENT_USER) {
+            return fetchPortalData(userObj);
         }
 
         // 動作 1：【快速登入】 (action: 'login', identifier, pinHash)
@@ -2945,7 +2950,10 @@
                 updateMarqueeUI(perms);
             }
 
-            // 3. 依據 permissions.canWrite 控制新增浮動按鈕與寫入權限
+            // 3. 依據 permissions.canWrite 控制新增浮動按鈕 (.fab-btn / .fab-add) 與寫入權限
+            document.querySelectorAll('.fab-btn, .fab-add').forEach(btnEl => {
+                btnEl.style.display = canWriteAll ? "flex" : "none";
+            });
             if (fabBtn) fabBtn.style.display = canWriteAll ? "flex" : "none";
 
             // 4. 搜尋列、雙欄核心工具卡與風琴卡片區（Nurse 若無公用卡片則由後端決定）
@@ -2960,6 +2968,10 @@
                 renderToolsSection(role);
                 renderCards(role, perms);
             }
+        }
+
+        function updateUI(rawRole = CURRENT_USER_ROLE, userObj = CURRENT_USER) {
+            return renderRoleUI(rawRole, userObj);
         }
 
         /* ========================================================
@@ -3332,6 +3344,7 @@
         }
 
         window.updateRoomData = function(roomKey, dayIdx, timeKey, value) {
+            if (getEffectivePermissions(CURRENT_USER_ROLE).canWrite !== "ALL") return;
             if (!roomData[roomKey]) roomData[roomKey] = Array(5).fill(null).map(() => ({ am: "空缺", pm: "空缺" }));
             roomData[roomKey][dayIdx][timeKey] = value;
             saveRoom();
@@ -3358,10 +3371,25 @@
             }
         }
 
-        function saveRoom() { sendToCloud('room', roomData); updateUnusedDisplay(); }
-        function saveCal(val) { calendarNote = val; sendToCloud('cal', val); }
-        function saveRoster() { sendToCloud('roster', rosterData); }
-        function saveMemo(id, val) { memoData[id] = val; sendToCloud('memo', memoData); }
+        function saveRoom() {
+            if (getEffectivePermissions(CURRENT_USER_ROLE).canWrite !== "ALL") return;
+            sendToCloud('room', roomData);
+            updateUnusedDisplay();
+        }
+        function saveCal(val) {
+            if (getEffectivePermissions(CURRENT_USER_ROLE).canWrite !== "ALL") return;
+            calendarNote = val;
+            sendToCloud('cal', val);
+        }
+        function saveRoster() {
+            if (getEffectivePermissions(CURRENT_USER_ROLE).canWrite !== "ALL") return;
+            sendToCloud('roster', rosterData);
+        }
+        function saveMemo(id, val) {
+            if (getEffectivePermissions(CURRENT_USER_ROLE).canWrite !== "ALL") return;
+            memoData[id] = val;
+            sendToCloud('memo', memoData);
+        }
         
         function updateMarqueeUI(perms = getEffectivePermissions(CURRENT_USER_ROLE)) {
             const marqueeBar = document.getElementById('marquee-bar');
@@ -3396,6 +3424,7 @@
         }
 
         function saveMarquee(val) {
+            if (getEffectivePermissions(CURRENT_USER_ROLE).canWrite !== "ALL") return;
             marqueeText = val;
             sendToCloud('marquee', val);
             updateMarqueeUI();
@@ -3403,10 +3432,10 @@
 
         window.editMarquee = function() {
             const perms = getEffectivePermissions(CURRENT_USER_ROLE);
-            if (perms.canWrite !== "ALL") {
+            if (perms.showMarquee === "FALSE" || perms.canWrite !== "ALL") {
                 return;
             }
-            const newText = prompt("請輸入緊急公告內容 (留空則隱藏)：", marqueeText);
+            const newText = prompt("請輸入緊急公告內容 (留空則恢復可編輯空狀態)：", marqueeText || "");
             if (newText !== null) saveMarquee(newText);
         };
 
@@ -3431,6 +3460,10 @@
         };
 
         window.saveNewItem = function() {
+            if (getEffectivePermissions(CURRENT_USER_ROLE).canWrite !== "ALL") {
+                showToast("目前為唯讀檢視模式，無寫入權限");
+                return;
+            }
             const selectVal = document.getElementById('new-card-select').value;
             const itemType = document.getElementById('new-item-type').value; 
             const name = document.getElementById('new-link-name').value.trim();
@@ -3479,7 +3512,7 @@
                     document.getElementById('new-link-name').value = '';
                     document.getElementById('new-link-url').value = '';
                     document.getElementById('new-link-desc').value = '';
-                    fetchPortalData(CURRENT_USER); 
+                    loadDataCloud(CURRENT_USER); 
                 } else { 
                     alert("新增失敗：" + (res.message || "未知錯誤")); 
                 }
@@ -3495,6 +3528,10 @@
         };
 
         window.openAddModal = function(targetId = null) {
+            if (getEffectivePermissions(CURRENT_USER_ROLE).canWrite !== "ALL") {
+                showToast("目前為唯讀檢視模式，無新增權限");
+                return;
+            }
             const modal = document.getElementById('add-modal');
             const selectGroup = document.getElementById('category-selector-group');
             const select = document.getElementById('new-card-select');
